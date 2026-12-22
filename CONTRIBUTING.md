@@ -20,6 +20,8 @@ While serving, code, templates, the spec, vectors and app assets trigger a fresh
 1. Review the byte mapping, backward compatibility, invalid-input behaviour and the operator workflow. Assign a new version for incompatible changes to released formats.
 2. Update the reference codec first. Keep binary rules out of browser presentation code. Add regression tests and update the code tables, fixtures and examples together. Inspect the hex diffs before accepting regenerated vectors.
 3. Review the showroom outputs, including the printed name, home department and clear margins. Keep published example IDs out of new labels.
+The same steps apply to [SPEC-v2.md](SPEC-v2.md), whose digest is in `app/spec-v2.sha256`.
+
 4. Only after review, update the exact SHA-256 digest of SPEC.md with `python3 -c "import hashlib,pathlib;print(hashlib.sha256(pathlib.Path('SPEC.md').read_bytes()).hexdigest())" > app/spec.sha256`. Commit the reviewed digest alongside the changes. A digest alone does not demonstrate conformance.
 5. Run `npm run test:all` and resolve failures before merging. Never weaken a test to make the gate pass.
 
@@ -41,7 +43,7 @@ Score the stages separately. Record whether the agent discovers the two layers, 
 
 ## Where changes belong
 
-Keep the public binary contract in `SPEC.md` and the interoperability fixtures in `vectors.json`. The codec and its bundled dictionaries live in `caseqr/`. Add binary regression tests in `tests/`. Keep experiments in `optical/` and operator guidance in `docs/operator-guide.md`. The showroom and its browser checks live together in `app/`.
+Keep the public binary contract in `SPEC.md`, the experimental version 2 contract in `SPEC-v2.md` and the interoperability fixtures in `vectors.json`. The codec and its bundled dictionaries live in `caseqr/`. Add binary regression tests in `tests/`. Keep experiments in `optical/` and operator guidance in `docs/operator-guide.md`. The showroom and its browser checks live together in `app/`.
 
 Run maintenance commands from the repository root.
 

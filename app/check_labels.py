@@ -7,7 +7,10 @@ from xml.etree import ElementTree
 from labels import (handle, render, templates, orientation, Face, VECTORS, COLOURS, ROOT,
                     cv, np, read, locate, K)
 from caseqr import decode_pair
-from decode import scan, record, raster as load_photo
+from decode import scan, record, record_v2, raster as load_photo
+from labels import candidates, layered
+from caseqr.v2 import decode_label
+import json
 from warehouse import scene
 from caseqr.orientation import encode_orientation
 
@@ -138,7 +141,98 @@ class Showroom(unittest.TestCase):
             self.assertEqual(root.findall("{*}text"),[])
             self.assertEqual(zxingcpp.read_barcode(image).bytes,encode_orientation(face))
 
+    def verify_v2(self, tag):
+        root,image = raster(tag["svg"])
+        frames = tuple(bytes.fromhex(tag[k]) for k in ("identity","middle","near"))
+        corners = next(c for c,_ in candidates(image))
+        self.assertEqual(layered.read(image, corners), frames)
+        fields = decode_label(*frames)
+        name, department, version, url = root.findall("{*}text")
+        self.assertEqual(version.text, "CASEQR V2")
+        self.assertEqual(url.text, "github.com/kinglevel/tour-caseQR")
+        self.assertEqual([name.text, department.text], [fields["name"], tag["display"]])
+        self.assertEqual(root.attrib["viewBox"], "0 0 120 168")
+        self.assertEqual(root.find("{*}path").attrib["transform"], "translate(0 17)")
+        self.assertNotIn(fields["uuid"],tag["svg"])
+        self.assertEqual(tag["colour"], COLOURS.get(fields["department"]))
+        self.assertEqual(tag["version"], 2)
+        # Read the raw pixels without the decoder. One white atom of margin, three of perimeter
+        # and six of band precede the data. The centre of each 5 x 5 cell holds its far bit.
+        atoms = image.reshape(120,8,120,8)[:,4,:,4]
+        cells = atoms[10:-10,10:-10][2::5,2::5].ravel() > 127
+        self.assertEqual(np.packbits(cells[:56]).tobytes(), b"CASEQR\x02")
+        return fields
+
+    def test_v2_examples(self):
+        for fields in templates():
+            tag = render(fields, 100, 2)
+            decoded = self.verify_v2(tag)
+            older = render(fields)
+            self.assertEqual(decoded, decode_pair(*(bytes.fromhex(older[k]) for k in ("coarse","fine"))))
+            self.assertEqual(tag["model"], older["model"])
+
+    def test_v2_vectors(self):
+        published = json.loads((ROOT / "vectors.json").read_text(encoding="utf-8"))["v2"]
+        for key, vector in VECTORS.items():
+            tag = render(vector["input"], 100, 2)
+            self.verify_v2(tag)
+            self.assertEqual({k: tag[k] for k in ("identity","middle","near")}, published[key])
+
+    def test_v2_scanner(self):
+        fields = templates()[0]
+        tag = render(fields, 100, 2)
+        image = raster(tag["svg"])[1]
+        def placed(width):
+            canvas = np.full((width+60, width+60), 255, np.uint8)
+            canvas[30:-30,30:-30] = cv.resize(image, (width, width), interpolation=cv.INTER_AREA)
+            return canvas
+        # The same label gives more as it gets larger in the picture, and never a guess.
+        for width, status, present in ((45, "identity", ["identity"]), (90, "summary", ["identity","middle"]),
+                                       (400, "complete", ["identity","middle","near"])):
+            (found,) = scan(placed(width))
+            self.assertEqual((found["status"], found["version"]), (status, 2))
+            for layer in ("identity","middle","near"):
+                self.assertEqual(found.get(layer), tag[layer] if layer in present else None)
+            self.assertEqual(found["data"]["uuid"], fields["uuid"])
+            self.assertEqual("name" in found["data"], status != "identity")
+            self.assertEqual("axes" in found["data"], status != "identity")
+            self.assertEqual("wheels" in found["data"], status == "complete")
+        # A distant label in a large photograph is read from the original pixels, once.
+        older = raster(render(fields)["svg"])[1]
+        photo = np.full((2160, 3840), 255, np.uint8)
+        photo[1000:1048, 900:948] = cv.GaussianBlur(cv.resize(image, (48, 48), interpolation=cv.INTER_AREA), (0, 0), .6)
+        photo[1000:1066, 2700:2766] = cv.GaussianBlur(cv.resize(older, (66, 66), interpolation=cv.INTER_AREA), (0, 0), .6)
+        encoded = cv.imencode(".png", photo)[1].tobytes()
+        reduced, full = load_photo(encoded, original=True)
+        self.assertEqual(reduced.shape, (1575, 2800))
+        self.assertNotIn(1, [f.get("version", 1) for f in scan(reduced)])
+        found = scan(reduced, original=full)
+        self.assertCountEqual([(f.get("version", 1), f["status"]) for f in found], [(1, "coarse"), (2, "identity")])
+        self.assertEqual({f["data"]["uuid"] for f in found}, {fields["uuid"]})
+        # Both versions in one picture, in any rotation.
+        older = render(templates()[1])
+        sheet = np.full((1100, 2100), 255, np.uint8)
+        sheet[70:70+960, 60:60+960] = np.rot90(image, 1)
+        sheet[98:98+904, 1120:1120+904] = np.rot90(raster(older["svg"])[1], 3)
+        found = scan(sheet)
+        self.assertCountEqual([f.get("version", 1) for f in found], [1, 2])
+        self.assertCountEqual([f["status"] for f in found], ["complete", "complete"])
+        self.assertCountEqual([f["data"]["uuid"] for f in found], [fields["uuid"], templates()[1]["uuid"]])
+        # Frames of different labels never combine.
+        other = render(templates()[1], 100, 2)
+        frames = lambda t: [bytes.fromhex(t[k]) for k in ("identity","middle","near")]
+        a, b = frames(tag), frames(other)
+        for mixed in ((a[0], b[1], None), (a[0], a[1], b[2]), (b[0], a[1], a[2])):
+            with self.assertRaises(ValueError):
+                record_v2(*mixed)
+        self.assertEqual(record_v2(a[0], None, None)["status"], "identity")
+
     def test_reject(self):
+        with self.assertRaises(ValueError):
+            render(templates()[0], 100, 3)
+        for value in ("", "Å", "A"*17):
+            with self.assertRaises(ValueError):
+                render(dict(templates()[0],name=value), 100, 2)
         for value in ("", "Å", "A"*17):
             with self.assertRaises(ValueError):
                 render(dict(templates()[0],name=value))

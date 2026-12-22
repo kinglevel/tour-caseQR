@@ -81,7 +81,7 @@ const details = (title, ic, contents) =>
   contents +
   "</div></details>";
 const checker = () =>
-  '<div class="loading">Checking the v1 specification…</div>';
+  '<div class="loading">Checking the specifications…</div>';
 let catalog,
   draft,
   current,
@@ -90,6 +90,7 @@ let catalog,
   generation = 0,
   job = 0,
   size = 100,
+  version = 1,
   timer,
   toastTimer,
   checked;
@@ -169,7 +170,9 @@ function printTag(tag) {
 function inspect(tag) {
   const payload = tag.face
     ? { orientation: tag.orientation }
-    : { coarse: tag.coarse, fine: tag.fine };
+    : tag.version === 2
+      ? { identity: tag.identity, middle: tag.middle, near: tag.near }
+      : { coarse: tag.coarse, fine: tag.fine };
   popup(
     "Binary inspector",
     '<div class="block">' +
@@ -423,7 +426,11 @@ function generator() {
     square("expand", "Enlarge preview", "maximize-2") +
     "</div>" +
     previewPair(null) +
-    '<div class="alert danger" id="error" role="alert"></div><div class="previewfoot"><div class="between"><div><h3>Marker width</h3><small id="height"></small></div><div class="unit size">' +
+    '<div class="alert danger" id="error" role="alert"></div><div class="previewfoot"><div class="between"><div><h3>Label format</h3><small>Version 2 reads the identity from further away</small></div>' +
+    '<div class="footprints versions">' +
+    '<button type="button" data-version="1">V1</button><button type="button" data-version="2">V2 experimental</button>' +
+    "</div></div>" +
+    '<div class="between"><div><h3>Marker width</h3><small id="height"></small></div><div class="unit size">' +
     input(
       "mm",
       size,
@@ -442,7 +449,12 @@ function generator() {
     "</div></div>" +
     '<div class="info"><div class="between"><div class="bytes" id="bytes">Checking payload…</div>' +
     button("inspect", "Inspect bytes", "binary", "link") +
-    '</div><small class="lab">v1 draft · Experimental optical layout</small></div></aside></div>';
+    '</div><small class="lab" id="lab"></small></div></aside></div>';
+  for (const button of app.querySelectorAll("[data-version]"))
+    button.onclick = () => {
+      version = Number(button.dataset.version);
+      change();
+    };
   for (const button of app.querySelectorAll("[data-width]"))
     button.onclick = () => {
       $("#mm").value = button.dataset.width;
@@ -682,8 +694,21 @@ function generator() {
         "aria-pressed",
         String(Number(button.dataset.width) === size),
       );
+    for (const button of app.querySelectorAll("[data-version]"))
+      button.setAttribute(
+        "aria-pressed",
+        String(Number(button.dataset.version) === version),
+      );
+    $("#lab").innerText =
+      version === 2
+        ? "v2 experimental draft · Experimental optical layout"
+        : "v1 draft · Experimental optical layout";
     $("#height").innerText =
-      "Full label " + size + " × " + ((size * 161) / 113).toFixed(1) + " mm";
+      "Full label " +
+      size +
+      " × " +
+      (version === 2 ? (size * 168) / 120 : (size * 161) / 113).toFixed(1) +
+      " mm";
     const wheels = [...$("#wheel-list").children].map((el) => {
       const [d, w, x, y, z, swivel, brake] = el.querySelectorAll("input");
       return [
@@ -756,6 +781,7 @@ function schedule() {
         input: draft,
         mm: size,
         mountAxes,
+        version,
       });
       if (key !== job || page !== "generator") return;
       mountAxes = draft.axes;
@@ -774,12 +800,20 @@ function schedule() {
       }
       current = data;
       preview(app, data);
-      $("#bytes").innerHTML =
-        "Coarse <strong>" +
-        data.coarse.length / 2 +
-        " B</strong>　Fine <strong>" +
-        data.fine.length / 2 +
-        " B</strong>";
+      $("#bytes").innerHTML = (
+        data.version === 2
+          ? [
+              ["Identity", data.identity],
+              ["Middle", data.middle],
+              ["Near", data.near],
+            ]
+          : [
+              ["Coarse", data.coarse],
+              ["Fine", data.fine],
+            ]
+      )
+        .map(([k, v]) => k + " <strong>" + v.length / 2 + " B</strong>")
+        .join("　");
       enabled(true);
     } catch (e) {
       if (key === job) invalidate(e.message);
@@ -944,7 +978,9 @@ async function route() {
         nice,
         save,
         catalog,
-        openRecord(data, example) {
+        openRecord(data, example, format) {
+          // Reprint in the format that was scanned.
+          version = format;
           if (example) newDraft(data);
           else {
             draft = structuredClone(data);
@@ -996,7 +1032,7 @@ async function health() {
 $("#health").onclick = () =>
   popup(
     "Specification checks",
-    '<div class="block"><h3>CaseQR v1 · ' +
+    '<div class="block"><h3>CaseQR v1 and v2 · ' +
       esc(lastState) +
       "</h3><p>Binary codecs, published vectors, optical round trips and exported label contents are tested before release. Each generated label is checked locally.</p><p>The optical layout is experimental. Physical scanning performance is unverified.</p>" +
       (checked

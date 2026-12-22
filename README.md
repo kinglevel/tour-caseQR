@@ -2,7 +2,7 @@
 
 **One physical case, one long-lived identity.** CaseQR gives a roadcase or flight case a globally unique identifier (UUID) that crews, cameras and software can read offline across tours, companies and countries.
 
-[Scan at caseqr.org](https://caseqr.org/) · [Generate a label](https://caseqr.org/#generator) · [Run locally](#try-a-case) · [Operator guide](docs/operator-guide.md) · [V1 draft](SPEC.md) · [Build a reader](#build-a-reader) · [Contribute](#help-test-caseqr)
+[Scan at caseqr.org](https://caseqr.org/) · [Generate a label](https://caseqr.org/#generator) · [Run locally](#try-a-case) · [Operator guide](docs/operator-guide.md) · [V1 draft](SPEC.md) · [V2 experiment](SPEC-v2.md) · [Build a reader](#build-a-reader) · [Contribute](#help-test-caseqr)
 
 ## Roadcase identification standard for touring crews
 
@@ -53,6 +53,10 @@ A person recognizes a familiar trunk by its tape and wear. A camera in another w
 The distinction between **what stays with the case** and **what changes on each job** matters for robotics. The label describes the physical object. Current contents, weight, destination, brake engagement and obstacles need other information. A robot would still need to observe the scene before moving anything.
 
 For a 200 mm marker, **5 m** is the first coarse-read target and **10 m** is the stretch goal. These are engineering goals. See the [camera simulations and their limits](optical/README.md#iphone-distance-targets) and the [warehouse recognition benchmark](optical/warehouse.md).
+
+### Version 2 experiment
+
+A [version 2 draft](SPEC-v2.md) puts the same record on a [three-layer carrier](optical/v2-carrier.md). The largest cells hold only the UUID, home department and object type, so the identity reads from further away. In [simulation and screen photographs](optical/v2-study.md) it read at about two thirds of the pixels version 1 needs. The generator can print either version and the scanner reads both. Version 2 is experimental and has not been printed and tested on cases.
 
 ## Try a case
 
@@ -114,6 +118,7 @@ print(case["name"], case["department"], *case["axes"])
 | Location | What you’ll find |
 | --- | --- |
 | [SPEC.md](SPEC.md) and [vectors.json](vectors.json) | V1 byte layout and reproducible examples |
+| [SPEC-v2.md](SPEC-v2.md) and [optical/v2-carrier.md](optical/v2-carrier.md) | Experimental V2 frames and their three-layer carrier |
 | [caseqr/](caseqr/) | Python codec, measurement rules and offline dictionaries |
 | [deploy/](deploy/) | Browser build, tests and secure hosting for caseqr.org |
 | [app/](app/) | Local generator, showroom, 3D preview and browser checks |
