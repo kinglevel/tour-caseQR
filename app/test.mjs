@@ -5,6 +5,8 @@ import { createHash } from "node:crypto";
 setup();
 for (const file of [
   "app/public/main.js",
+  "app/public/scanner.js",
+  "app/decode.mjs",
   "app/public/viewer.js",
   "app/server.mjs",
   "app/browser.mjs",

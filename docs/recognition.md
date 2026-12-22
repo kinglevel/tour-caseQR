@@ -2,6 +2,8 @@
 
 [CaseQR](https://github.com/kinglevel/tour-caseQR) · [Binary specification](../SPEC.md) · [Example images and decoded data](../examples/) · [Agent summary](../llms.txt)
 
+**Have a photo?** Try the [local scanner](operator-guide.md#scan-a-label) or run `npm run decode -- photo.jpg` from an installed checkout. The scanner can return a coarse identity when the full physical record cannot be read.
+
 ## What am I looking at?
 
 A CaseQR identity marker has a continuous black perimeter. Just inside, look for a long black L at one corner and shorter tabs near the other corners. Zoom in on the centre. Each cell has a black or white background with a contrasting dot in one of four corners. This gives eight patterns. The background carries identity at lower resolution. Resolving the dots adds the physical description.

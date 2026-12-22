@@ -71,6 +71,19 @@ Open the [local generator](http://127.0.0.1:4173). The first run downloads depen
 
 See the [operator guide](docs/operator-guide.md) for reprints, exact metric and imperial measurements, [EventNaming](https://github.com/kinglevel/tour-EventNaming) abbreviations and [EventColoring](https://github.com/kinglevel/tour-EventColoring) department colours.
 
+## Decode a photo
+
+Open the [local scanner](http://127.0.0.1:4173/#scanner) after starting the app. Drop an image, take a camera snapshot or select **Try an example**. The app reads identity markers and universal face stickers on your own computer. You can also use the command line without starting a server.
+
+```sh
+npm run decode -- examples/trunk.png
+npm run --silent decode -- photo.jpg --json
+```
+
+![Local scanner showing both decoded layers of the MAC AURA sample](docs/images/scanner.png)
+
+See [scanning and reprinting](docs/operator-guide.md#scan-a-label), the [physical print trial](docs/print-trials.md) and [whitening and orientation results](optical/layout-study.md).
+
 ## Build a reader
 
 Found a **CASEQR optical marker** labelled **CASEQR V1** or **CaseQRV1**? Both spellings refer to the same draft. The printed repository address takes you to [kinglevel/tour-caseQR](https://github.com/kinglevel/tour-caseQR).

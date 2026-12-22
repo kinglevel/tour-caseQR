@@ -108,6 +108,25 @@ def crop_diagnostic(image, targets):
     return hits
 
 
+def scanner_score(image, targets):
+    from app.decode import scan
+    expected = {a.hex(): b.hex() for _, (a, b) in targets}
+    identities, complete = set(), set()
+    wrong = False
+    for hit in scan(image):
+        key = hit.get("coarse")
+        if key not in expected:
+            wrong = True
+            continue
+        identities.add(key)
+        if "fine" in hit:
+            if hit["fine"] == expected[key]:
+                complete.add(key)
+            else:
+                wrong = True
+    return len(identities), len(complete), int(wrong)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--trials", type=int, default=30)
@@ -115,6 +134,8 @@ def main():
     parser.add_argument("--export", type=Path, help="Write first trial PNGs and separate answer key")
     parser.add_argument("--diagnose-crops", action="store_true",
                         help="Also test known-location crops separately from blind reads")
+    parser.add_argument("--scanner", action="store_true",
+                        help="Also compare the application scanner with the single-read baseline")
     args = parser.parse_args()
     if args.trials < 1 or args.seed < 0:
         parser.error("Use positive trials and a nonnegative seed")
@@ -122,6 +143,8 @@ def main():
         args.export.mkdir(parents=True, exist_ok=False)
     writer = csv.writer(sys.stdout, lineterminator="\n")
     fields = FIELDS + (("known_crop_both_exact",) if args.diagnose_crops else ())
+    if args.scanner:
+        fields += ("scanner_identity", "scanner_both", "scanner_wrong")
     writer.writerow(("condition", *fields))
     answers = {}
     for number, mode in enumerate(MODES, 1):
@@ -132,6 +155,8 @@ def main():
             result = score(image, targets)
             if args.diagnose_crops:
                 result += (crop_diagnostic(image, targets),)
+            if args.scanner:
+                result += scanner_score(image, targets)
             totals += result
             if args.export and trial == 0:
                 path = args.export / f"{number}.png"
