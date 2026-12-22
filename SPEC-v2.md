@@ -1,6 +1,6 @@
 # CaseQR v2 binary specification
 
-**Experimental draft. Not reviewed. Do not issue permanent labels with it.** This document defines the decoded bytes of version 2. [SPEC.md](SPEC.md) remains the normative reference for version 1 and for every field encoding that version 2 reuses. MUST, SHOULD and MAY indicate requirements, recommendations and permissions.
+**Experimental draft. Read and approved by the owner on 2026-12-22. Not yet printed and tested on cases, so do not issue permanent labels with it.** This document defines the decoded bytes of version 2. [SPEC.md](SPEC.md) remains the normative reference for version 1 and for every field encoding that version 2 reuses. MUST, SHOULD and MAY indicate requirements, recommendations and permissions.
 
 Version 2 carries the same record as version 1. It changes how the record is split into frames, so that the identity can be read from further away than the rest. No field gains or loses meaning. Optical patterns and error correction outside these bytes are out of scope. The [experimental carrier](optical/v2-carrier.md) is described separately.
 
@@ -116,13 +116,10 @@ e5 7a 82 00
 
 The near frame starts `21 00 7d` (cuboid with a 125 mm bottom offset), `01` (trunk), counts `01 04 00`, added height `00 00`, opening `2a` and a twelve-byte symmetric wheel block. Zero padding follows to offset 128, then CRC `12 ae 66 d5`.
 
-## Decisions and open questions
+## Decisions
 
-Decided by the owner on 2026-12-22, ahead of the full review:
+Decided by the owner on 2026-12-22:
 
 - Only the identity frame begins with the signature. SPEC.md says every payload does. In version 2 the middle and near frames depend on the identity frame through their checksums instead, which saves seven bytes in each.
 - The equipment name is in the middle frame. A read at the greatest distance gives UUID, department and object type without the name.
-
-Still open for review:
-
 - Version 2 uses payload type 00 for its identity frame and leaves types 01 and 10 undefined.

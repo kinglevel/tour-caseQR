@@ -45,7 +45,7 @@ Soft and multi work on v1 labels without any change to the print.
 
 The camera model is the one in [probe.py](probe.py) with finer supersampling: random rotation and subpixel shift, 0.7-pixel blur and noise of five grey levels. Tilt compresses one axis to 65%. Motion adds five pixels of horizontal blur. Strap covers a band 8% of the square wide at a random position inside the perimeter. Each condition has 30 paired trials. Width is the projected black perimeter in pixels.
 
-Two phone views were fitted to photographs of the [desktop simulator](../desktopsimulator/README.md). **Still** is a 48 MP phone photograph: 1.4-pixel blur, so its pixels carry about half the detail of the pixels above. **Glare** adds fourfold overexposure in linear light, which clips white and widens it into black. Both use widths from 100 to 700 pixels.
+Two phone views were fitted to photographs of the [desktop simulator](https://github.com/kinglevel/tour-caseQR/tree/v2/desktopsimulator). **Still** is a 48 MP phone photograph: 1.4-pixel blur, so its pixels carry about half the detail of the pixels above. **Glare** adds fourfold overexposure in linear light, which clips white and widens it into black. Both use widths from 100 to 700 pixels.
 
 ## Far identity
 
@@ -200,7 +200,7 @@ The [three-layer carrier](v2-carrier.md) is the spread20 layout with the signatu
 
 ## Screen test with a real camera
 
-The [desktop simulator](../desktopsimulator/README.md) shows these layouts full screen at a known physical size and reads photographs of them. It is a test tool and stays off the main branch.
+The [desktop simulator](https://github.com/kinglevel/tour-caseQR/tree/v2/desktopsimulator) shows these layouts full screen at a known physical size and reads photographs of them. It is a test tool on the `v2` branch and stays off the main branch.
 
 Two sessions were photographed with an iPhone 17 Pro Max on 2026-12-22: v1 beside the 20-cell spread layout, test ID A, black squares 116.5 mm wide. No wrong identity was accepted in any photograph or frame.
 

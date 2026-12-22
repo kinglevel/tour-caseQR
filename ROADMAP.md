@@ -17,7 +17,6 @@
 
 The [version 2 draft](SPEC-v2.md) and its [three-layer carrier](optical/v2-carrier.md) aim at reading the identity of a 200 mm label at 10 m with an ordinary phone. They are built and simulated. Before version 2 can be recommended:
 
-- Review the draft, including its open questions, and record the decision in the change log.
 - Print the same record as version 1 and version 2 at 200 mm and photograph both at 5 m and 10 m, on black, reflective and worn cases. Report identity, middle and complete reads separately, and any wrong read.
 - Test video and fixed cameras as well as stills. Motion blur at 10 m is not solved in a single frame.
 - Confirm that readers of version 2 keep reading every version 1 label.

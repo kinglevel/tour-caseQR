@@ -54,7 +54,7 @@ Under **Label format** in the generator, choose **V2 experimental** to print the
 
 - A version 2 label is meant to give the identity from further away: UUID, home department and object type. The equipment name and external dimensions need a closer read, and wheels, openings and links a closer one still.
 - The scanner, the command line and the hosted site read both versions. Older readers that know only version 1 cannot read a version 2 label.
-- Version 2 is an unreviewed draft and has not been printed and tested on cases. Use it for trials. Do not issue permanent labels with it.
+- Version 2 is an experimental draft and has not been printed and tested on cases. Use it for trials. Do not issue permanent labels with it.
 
 ### Interactive 3D preview
 
