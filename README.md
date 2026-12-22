@@ -1,12 +1,18 @@
 # CaseQR
 
-**Open, offline identification for roadcases and flight cases.** Built for rental crews today and for the cameras and robots that could help them sort returns, plan truck loads and reunite equipment on site.
+**One physical case, one long-lived identity.** CaseQR gives a roadcase or flight case a globally unique identifier (UUID) that crews, cameras and software can read offline across tours, companies and countries.
 
 [Try the generator](#try-a-case) · [Operator guide](docs/operator-guide.md) · [V1 draft](SPEC.md) · [Build a reader](#build-a-reader) · [Contribute](#help-test-caseqr)
 
-A truck comes back with black cases from three suppliers. Two trunks say **MAC AURA**. Both go to lighting, but only one belongs in the next load. How can a crew or a camera tell them apart when the supplier’s inventory system is unavailable?
+## Keep the same label across tours
 
-CaseQR gives each physical case a permanent ID that anyone can issue offline. The label prints the short name and home department for the crew. A compatible reader can distinguish the two cases by ID and read their dimensions directly from the label. A local load list can then tell the crew which one goes back out.
+CaseQR’s job is to identify the physical case. Assign its UUID once and keep the label on the shell as long as it remains readable and accurate. Anyone can issue an ID offline, without registration or a central database.
+
+**Tour and logistics software handles per-tour labelling.** Use the CaseQR UUID to link the case to each job in your own system. That system can print temporary labels with the tour name, truck number, destination or unload order. Change those assignments as often as needed without replacing the CaseQR label.
+
+For example, the same lighting trunk might travel on **Truck 2 to Stockholm** this week and **Truck 5 to Berlin** next month. Each tour can use its own software and label design. Both systems can reference the same UUID.
+
+If the sticker wears out or the case’s recorded dimensions change, print an updated label **with the original UUID**. Give a different physical case its own UUID, even if it looks identical.
 
 ![Three demonstration labels from the showroom, MAC AURA for lighting, AMP RACK for audio and LED PANELS for video](docs/images/departments.png)
 
@@ -18,7 +24,7 @@ CaseQR gives each physical case a permanent ID that anyone can issue offline. Th
 
 ### Sort a mixed return
 
-The name and department stay readable without a device. A camera that resolves the coarse layer could also recover the unique ID, object type, short name and department code. Two identical names are fine. Each shell keeps its own ID across jobs and reprints. No supplier registration or shared database is required.
+Two black trunks arrive marked **MAC AURA**. The printed name and home department tell the crew both belong in lighting. Only one goes back out tonight. A compatible camera could read each UUID from the coarse layer, and the rental system could match it against tonight’s load list.
 
 ### Check the next truck load
 
