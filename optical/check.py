@@ -29,3 +29,24 @@ for row in labels["labels"].values():
     image = np.repeat(np.repeat(frame, 5, 0), 5, 1)
     assert read(image, 3, locate) == pair
 print("Binary vector optical round trips passed")
+
+# Benchmark sanity checks. Success on harder scenes is measured separately.
+from warehouse import MODES, crop_diagnostic, scene, score
+
+for mode in MODES:
+    image, targets = scene(mode, 2026, 0)
+    scenes, total, located, coarse, both, wrong = score(image, targets)
+    assert scenes == 1 and total == (3 if mode == "multiple" else 1)
+    assert 0 <= both <= coarse <= total and 0 <= located <= total and not wrong
+    if mode == "control":
+        assert located == both == 1
+        # A correctly read object absent from the answer key must count as wrong.
+        other = scene(mode, 2026, 1)[1]
+        assert score(image, other)[3:] == (0, 0, 1)
+        assert np.array_equal(image, scene(mode, 2026, 0)[0])
+    if mode == "multiple":
+        assert located == 3 and both >= 1
+        assert crop_diagnostic(image, targets) == 3
+for trial in range(3):
+    assert score(*scene("rotation", 2026, trial))[2:] == (1, 1, 1, 0)
+print("Warehouse benchmark controls, scoring and rotations passed.")

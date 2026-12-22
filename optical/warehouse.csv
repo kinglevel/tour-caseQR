@@ -1,0 +1,10 @@
+condition,scenes,markers,located,identity_exact,both_exact,wrong_accepted
+control,30,30,30,30,30,0
+perspective,30,30,30,30,30,0
+low_resolution,30,30,30,30,3,0
+shadow,30,30,0,0,0,0
+scuffs,30,30,30,30,30,0
+obstruction,30,30,30,30,25,0
+multiple,30,90,90,30,30,0
+rotation,30,30,30,30,30,0
+dark_surround,30,30,0,0,0,0

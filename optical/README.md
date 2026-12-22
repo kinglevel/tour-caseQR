@@ -1,5 +1,7 @@
 # A single-frame CaseQR experiment
 
+[Warehouse benchmark](warehouse.md) · [Baseline CSV](warehouse.csv) · [Recognition guide](../docs/recognition.md)
+
 **First print candidate: corner dots (pattern 3).** The goal is to preserve identity at low resolution. The quadrant variant recovers detail sooner. This is a feasibility study with simulated images. The [sample](sample.png) contains artificial test bytes and is unsuitable for asset tagging.
 
 ## Prior work
