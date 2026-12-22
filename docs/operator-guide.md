@@ -73,7 +73,7 @@ Every identity label, including accessory labels and reprints, MUST display exac
 1. **Equipment name** exactly as encoded, including spaces and punctuation.
 2. **Home department** in words using EventColoring conventions. Apply the selected department colour where defined. For code 15 print the actual custom department name. For code 0 print `UNSPECIFIED`.
 
-The generator prints **GITHUB: CASEQRV1** centered below the square’s clear margin and above the department band. This fixed format identifier adds no payload bytes. The compact identity label leaves one fine module of white around the perimeter (about 0.88 mm at 100 mm width). At 113 mm width the complete label is 150 mm tall. Check print alignment and scanning on the intended case surface. Orientation QR margins are unchanged.
+The generator prints **CASEQR V1** followed by `github.com/kinglevel/tour-caseQR` on a second line, centered below the square’s clear margin and above the department band. This fixed format identifier adds no payload bytes. The compact identity label leaves one fine module of white around the perimeter (about 0.88 mm at 100 mm width). At 113 mm width the complete label is 157 mm tall. Check print alignment and scanning on the intended case surface. Orientation QR margins are unchanged.
 
 To read a marker offline, see the [optical mapping](../optical/README.md#mapping), then the [binary specification](../SPEC.md). The [blind recognition test](../CONTRIBUTING.md#blind-recognition-test) uses only the square and its clear margin.
 

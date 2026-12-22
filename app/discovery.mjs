@@ -8,20 +8,24 @@ import { join } from "node:path";
 // Render the actual export, then crop off the two asset bands. No SVG metadata
 // or filenames from the generator should reach the observer.
 export async function discoveryImage(browser, svg, uuid, save = false) {
-  const page = await browser.newPage({ viewport: { width: 452, height: 600 } });
+  const page = await browser.newPage({ viewport: { width: 452, height: 628 } });
   try {
     await page.setContent(
       "<style>body{margin:0}svg{display:block;width:452px;height:auto}</style>" +
         svg,
     );
-    const [name, department, version] = await page.locator("svg text").all();
-    assert.equal(await page.locator("svg text").count(), 3);
-    assert.equal(await version.textContent(), "GITHUB: CASEQRV1");
+    const [name, department, version, url] = await page.locator("svg text").all();
+    assert.equal(await page.locator("svg text").count(), 4);
+    assert.equal(await version.textContent(), "CASEQR V1");
+    assert.equal(await url.textContent(), "github.com/kinglevel/tour-caseQR");
     const box = await version.boundingBox();
-    assert(box && box.y >= 520 && box.y + box.height <= 552);
+    const address = await url.boundingBox();
+    assert(box && address && box.y >= 520 && box.y + box.height <= address.y);
+    assert(address.x > 0 && address.x + address.width < 452);
+    assert(address.y + address.height <= 580);
     const top = await name.boundingBox(),
       bottom = await department.boundingBox();
-    assert(top && bottom && top.y + top.height <= 68 && bottom.y >= 552);
+    assert(top && bottom && top.y + top.height <= 68 && bottom.y >= 580);
     const path = save
       ? join(await mkdtemp(join(tmpdir(), "sample-")), "image.png")
       : undefined;

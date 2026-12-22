@@ -144,7 +144,7 @@ export function mountViewer(host, tag) {
       if (disposed) return;
       const surface = document.createElement("canvas");
       surface.width = 904;
-      surface.height = 1200;
+      surface.height = 1256;
       surface
         .getContext("2d")
         .drawImage(image, 0, 0, surface.width, surface.height);
