@@ -61,7 +61,7 @@ def svg_path(frame):
 def render_svg(frame, mm, name=None, department=None, colour=None):
     n = len(frame)
     label = name is not None
-    h = n+37 if label else n
+    h = n+44 if label else n
     top = 17 if label else 0
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{mm}mm" height="{mm*h/n:.4f}mm" viewBox="0 0 {n} {h}">',
            f'<rect width="{n}" height="{h}" fill="white"/>',
@@ -74,7 +74,8 @@ def render_svg(frame, mm, name=None, department=None, colour=None):
         for text, y, colour, maximum in [(name,13.5,"#101113",15),(department,h-3,ink,9)]:
             size = min(maximum, (n-10)/len(text))
             svg.append(f'<text x="{n/2}" y="{y}" text-anchor="middle" xml:space="preserve" font-family="Arial, sans-serif" font-weight="900" font-size="{size}" fill="{colour}">{escape(text)}</text>')
-        svg.append(f'<text x="{n/2}" y="{top+n+6}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="0.8" fill="#101113">GITHUB: CASEQRV1</text>')
+        svg.append(f'<text x="{n/2}" y="{top+n+6}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="0.8" fill="#101113">CASEQR V1</text>')
+        svg.append(f'<text x="{n/2}" y="{top+n+12.5}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600" font-size="5.4" fill="#101113">github.com/kinglevel/tour-caseQR</text>')
     return "".join(svg) + "</svg>"
 
 

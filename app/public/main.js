@@ -681,7 +681,7 @@ function generator() {
         String(Number(button.dataset.width) === size),
       );
     $("#height").innerText =
-      "Full label " + size + " × " + ((size * 150) / 113).toFixed(1) + " mm";
+      "Full label " + size + " × " + ((size * 157) / 113).toFixed(1) + " mm";
     const wheels = [...$("#wheel-list").children].map((el) => {
       const [d, w, x, y, z, swivel, brake] = el.querySelectorAll("input");
       return [
