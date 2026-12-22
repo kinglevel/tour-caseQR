@@ -1,0 +1,67 @@
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440002",
+  "department": "scénographie",
+  "object_type": "wheelboard",
+  "system": "imperial",
+  "axes": [
+    "39/2 in",
+    "1051/50 in",
+    "5 in"
+  ],
+  "body": {
+    "shape": "cuboid",
+    "direction": null,
+    "bottom": "4 in",
+    "top_span": null
+  },
+  "construction": "unspecified",
+  "wheelboard": false,
+  "added_height": null,
+  "openings": [],
+  "wheels": [
+    [
+      "3 in",
+      "1 in",
+      true,
+      "1 in",
+      "2 in",
+      "4 in",
+      true
+    ],
+    [
+      "3 in",
+      "1 in",
+      true,
+      "5 in",
+      "2 in",
+      "4 in",
+      false
+    ],
+    [
+      "3 in",
+      "1 in",
+      false,
+      "9 in",
+      "2 in",
+      "4 in",
+      false
+    ],
+    [
+      "3 in",
+      "1 in",
+      false,
+      "13 in",
+      "2 in",
+      "4 in",
+      false
+    ]
+  ],
+  "group": "550e8400-e29b-41d4-a716-446655440014",
+  "links": [
+    [
+      "parent",
+      "550e8400-e29b-41d4-a716-446655440001"
+    ]
+  ],
+  "name": "PROP RACK WB"
+}

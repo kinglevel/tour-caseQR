@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 366" role="img" aria-labelledby="title">
+<title id="title">CaseQR cells by coarse bit and fine corner bits</title>
+<rect width="760" height="366" rx="14" fill="#19212b"/>
+<g font-family="Arial, sans-serif" fill="#f3f6fa" font-size="18" text-anchor="middle">
+<text x="88" y="46" fill="#ffcf42" font-weight="bold">COARSE</text>
+<text x="88" y="144">Black · 0</text>
+<text x="231" y="38" fill="#ffcf42" font-weight="bold">FINE 00</text>
+<text x="231" y="64">Top left</text>
+<rect x="185" y="92" width="92" height="92" fill="#8394a6"/>
+<rect x="186" y="93" width="30" height="30" fill="#fff"/>
+<rect x="216" y="93" width="30" height="30" fill="#000"/>
+<rect x="246" y="93" width="30" height="30" fill="#000"/>
+<rect x="186" y="123" width="30" height="30" fill="#000"/>
+<rect x="216" y="123" width="30" height="30" fill="#000"/>
+<rect x="246" y="123" width="30" height="30" fill="#000"/>
+<rect x="186" y="153" width="30" height="30" fill="#000"/>
+<rect x="216" y="153" width="30" height="30" fill="#000"/>
+<rect x="246" y="153" width="30" height="30" fill="#000"/>
+<text x="381" y="38" fill="#ffcf42" font-weight="bold">FINE 01</text>
+<text x="381" y="64">Top right</text>
+<rect x="335" y="92" width="92" height="92" fill="#8394a6"/>
+<rect x="336" y="93" width="30" height="30" fill="#000"/>
+<rect x="366" y="93" width="30" height="30" fill="#000"/>
+<rect x="396" y="93" width="30" height="30" fill="#fff"/>
+<rect x="336" y="123" width="30" height="30" fill="#000"/>
+<rect x="366" y="123" width="30" height="30" fill="#000"/>
+<rect x="396" y="123" width="30" height="30" fill="#000"/>
+<rect x="336" y="153" width="30" height="30" fill="#000"/>
+<rect x="366" y="153" width="30" height="30" fill="#000"/>
+<rect x="396" y="153" width="30" height="30" fill="#000"/>
+<text x="531" y="38" fill="#ffcf42" font-weight="bold">FINE 10</text>
+<text x="531" y="64">Bottom left</text>
+<rect x="485" y="92" width="92" height="92" fill="#8394a6"/>
+<rect x="486" y="93" width="30" height="30" fill="#000"/>
+<rect x="516" y="93" width="30" height="30" fill="#000"/>
+<rect x="546" y="93" width="30" height="30" fill="#000"/>
+<rect x="486" y="123" width="30" height="30" fill="#000"/>
+<rect x="516" y="123" width="30" height="30" fill="#000"/>
+<rect x="546" y="123" width="30" height="30" fill="#000"/>
+<rect x="486" y="153" width="30" height="30" fill="#fff"/>
+<rect x="516" y="153" width="30" height="30" fill="#000"/>
+<rect x="546" y="153" width="30" height="30" fill="#000"/>
+<text x="681" y="38" fill="#ffcf42" font-weight="bold">FINE 11</text>
+<text x="681" y="64">Bottom right</text>
+<rect x="635" y="92" width="92" height="92" fill="#8394a6"/>
+<rect x="636" y="93" width="30" height="30" fill="#000"/>
+<rect x="666" y="93" width="30" height="30" fill="#000"/>
+<rect x="696" y="93" width="30" height="30" fill="#000"/>
+<rect x="636" y="123" width="30" height="30" fill="#000"/>
+<rect x="666" y="123" width="30" height="30" fill="#000"/>
+<rect x="696" y="123" width="30" height="30" fill="#000"/>
+<rect x="636" y="153" width="30" height="30" fill="#000"/>
+<rect x="666" y="153" width="30" height="30" fill="#000"/>
+<rect x="696" y="153" width="30" height="30" fill="#fff"/>
+<text x="88" y="286">White · 1</text>
+<rect x="185" y="234" width="92" height="92" fill="#8394a6"/>
+<rect x="186" y="235" width="30" height="30" fill="#000"/>
+<rect x="216" y="235" width="30" height="30" fill="#fff"/>
+<rect x="246" y="235" width="30" height="30" fill="#fff"/>
+<rect x="186" y="265" width="30" height="30" fill="#fff"/>
+<rect x="216" y="265" width="30" height="30" fill="#fff"/>
+<rect x="246" y="265" width="30" height="30" fill="#fff"/>
+<rect x="186" y="295" width="30" height="30" fill="#fff"/>
+<rect x="216" y="295" width="30" height="30" fill="#fff"/>
+<rect x="246" y="295" width="30" height="30" fill="#fff"/>
+<rect x="335" y="234" width="92" height="92" fill="#8394a6"/>
+<rect x="336" y="235" width="30" height="30" fill="#fff"/>
+<rect x="366" y="235" width="30" height="30" fill="#fff"/>
+<rect x="396" y="235" width="30" height="30" fill="#000"/>
+<rect x="336" y="265" width="30" height="30" fill="#fff"/>
+<rect x="366" y="265" width="30" height="30" fill="#fff"/>
+<rect x="396" y="265" width="30" height="30" fill="#fff"/>
+<rect x="336" y="295" width="30" height="30" fill="#fff"/>
+<rect x="366" y="295" width="30" height="30" fill="#fff"/>
+<rect x="396" y="295" width="30" height="30" fill="#fff"/>
+<rect x="485" y="234" width="92" height="92" fill="#8394a6"/>
+<rect x="486" y="235" width="30" height="30" fill="#fff"/>
+<rect x="516" y="235" width="30" height="30" fill="#fff"/>
+<rect x="546" y="235" width="30" height="30" fill="#fff"/>
+<rect x="486" y="265" width="30" height="30" fill="#fff"/>
+<rect x="516" y="265" width="30" height="30" fill="#fff"/>
+<rect x="546" y="265" width="30" height="30" fill="#fff"/>
+<rect x="486" y="295" width="30" height="30" fill="#000"/>
+<rect x="516" y="295" width="30" height="30" fill="#fff"/>
+<rect x="546" y="295" width="30" height="30" fill="#fff"/>
+<rect x="635" y="234" width="92" height="92" fill="#8394a6"/>
+<rect x="636" y="235" width="30" height="30" fill="#fff"/>
+<rect x="666" y="235" width="30" height="30" fill="#fff"/>
+<rect x="696" y="235" width="30" height="30" fill="#fff"/>
+<rect x="636" y="265" width="30" height="30" fill="#fff"/>
+<rect x="666" y="265" width="30" height="30" fill="#fff"/>
+<rect x="696" y="265" width="30" height="30" fill="#fff"/>
+<rect x="636" y="295" width="30" height="30" fill="#fff"/>
+<rect x="666" y="295" width="30" height="30" fill="#fff"/>
+<rect x="696" y="295" width="30" height="30" fill="#000"/>
+</g>
+</svg>

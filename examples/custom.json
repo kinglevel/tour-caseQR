@@ -1,0 +1,39 @@
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440001",
+  "department": "scénographie",
+  "object_type": "rack",
+  "system": "imperial",
+  "axes": [
+    "39/2 in",
+    "1051/50 in",
+    "55/3 in"
+  ],
+  "body": {
+    "shape": "custom",
+    "direction": null,
+    "bottom": null,
+    "top_span": null
+  },
+  "construction": "rack",
+  "wheelboard": true,
+  "added_height": "29/7 in",
+  "openings": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      1
+    ]
+  ],
+  "wheels": [],
+  "group": "550e8400-e29b-41d4-a716-446655440014",
+  "links": [
+    [
+      "wheelboard",
+      "550e8400-e29b-41d4-a716-446655440002"
+    ]
+  ],
+  "name": "PROP RACK"
+}

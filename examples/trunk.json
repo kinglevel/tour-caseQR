@@ -1,0 +1,67 @@
+{
+  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+  "department": "lighting",
+  "object_type": "trunk",
+  "system": "metric",
+  "axes": [
+    "600 mm",
+    "400 mm",
+    "500 mm"
+  ],
+  "body": {
+    "shape": "cuboid",
+    "direction": null,
+    "bottom": "125 mm",
+    "top_span": null
+  },
+  "construction": "trunk",
+  "wheelboard": false,
+  "added_height": null,
+  "openings": [
+    [
+      5,
+      2
+    ]
+  ],
+  "wheels": [
+    [
+      "100 mm",
+      "32 mm",
+      true,
+      "50 mm",
+      "40 mm",
+      "125 mm",
+      true
+    ],
+    [
+      "100 mm",
+      "32 mm",
+      true,
+      "50 mm",
+      "360 mm",
+      "125 mm",
+      false
+    ],
+    [
+      "100 mm",
+      "32 mm",
+      true,
+      "550 mm",
+      "40 mm",
+      "125 mm",
+      true
+    ],
+    [
+      "100 mm",
+      "32 mm",
+      true,
+      "550 mm",
+      "360 mm",
+      "125 mm",
+      false
+    ]
+  ],
+  "group": null,
+  "links": [],
+  "name": "MAC AURA"
+}
