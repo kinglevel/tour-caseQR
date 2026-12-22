@@ -1,0 +1,17 @@
+name: Interoperability report
+description: Compare readers or generators with the same example.
+body:
+  - type: markdown
+    attributes: {"value": "Use demonstration data. For vulnerabilities follow [SECURITY.md](https://github.com/kinglevel/tour-caseQR/blob/main/SECURITY.md) privately."}
+  - type: textarea
+    id: "detail-0"
+    attributes: {"label": "Implementations", "description": "List versions, platforms and optical layout if relevant."}
+    validations: {"required": true}
+  - type: textarea
+    id: "detail-1"
+    attributes: {"label": "Reproduction", "description": "Identify a public fixture or synthetic payload."}
+    validations: {"required": true}
+  - type: textarea
+    id: "detail-2"
+    attributes: {"label": "Expected and actual result", "description": "Include the first point of disagreement and the specification section."}
+    validations: {"required": true}

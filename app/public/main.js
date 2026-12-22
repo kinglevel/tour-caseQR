@@ -323,7 +323,7 @@ function generator() {
     ">" +
     label("Custom department", input("custom", custom ? department : "")) +
     "</div>" +
-    '<div class="label"><span>Case UUID<small class="count">Internal only</small></span><div class="unit">' +
+    '<div class="label"><span>Case UUID<small class="count">Encoded on label</small></span><div class="unit">' +
     input(
       "uuid",
       uuid,

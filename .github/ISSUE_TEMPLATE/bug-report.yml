@@ -1,0 +1,17 @@
+name: Bug report
+description: Report an ordinary generator, codec or documentation problem.
+body:
+  - type: markdown
+    attributes: {"value": "Use demonstration data. For vulnerabilities follow [SECURITY.md](https://github.com/kinglevel/tour-caseQR/blob/main/SECURITY.md) privately."}
+  - type: textarea
+    id: "detail-0"
+    attributes: {"label": "Environment", "description": "Give the revision, operating system and relevant software versions."}
+    validations: {"required": true}
+  - type: textarea
+    id: "detail-1"
+    attributes: {"label": "Steps to reproduce", "description": "Use synthetic data and the smallest reproducible example."}
+    validations: {"required": true}
+  - type: textarea
+    id: "detail-2"
+    attributes: {"label": "Expected and actual behaviour", "description": "What should happen and what happened instead?"}
+    validations: {"required": true}

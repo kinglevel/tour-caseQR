@@ -50,3 +50,11 @@ Run maintenance commands from the repository root.
 | `node tools/screenshots.mjs` | Refresh README images from the running local showroom using Chrome |
 
 For a field report, use the [trial template](.github/ISSUE_TEMPLATE/field-test.md). Report failed attempts as well as successful reads.
+
+Discuss changes affecting issued labels under the [governance process](GOVERNANCE.md) before implementation.
+
+## Contributions and licensing
+
+By intentionally submitting a contribution for inclusion, you offer it under the [Apache License 2.0](LICENSE), in accordance with section 5. Submit only material you have the right to contribute. Identify third-party sources and restrictions. Use synthetic data in examples.
+
+Follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through [SECURITY.md](SECURITY.md).

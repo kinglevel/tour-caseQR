@@ -99,6 +99,10 @@ print(case["name"], case["department"], *case["axes"])
 
 Our goal is for a case labelled by one supplier to work with another supplier’s software and a third company’s robot. We invite rental software developers, case manufacturers and robotics teams to implement the [v1 draft](SPEC.md) independently and compare results against the [same test vectors](vectors.json). A crew should be able to switch inventory systems without relabelling its fleet.
 
+## Reading a label safely
+
+Anyone can copy a label. A successful read identifies the claimed case and its declared measurements. Check the physical object before acting. The UUID is readable even when the printed name is covered. Use demonstration labels when sharing photos. See the [security model](SECURITY.md) and [dark-background detection limitation](optical/README.md#dark-backgrounds).
+
 ## Help test CaseQR
 
 **Rental crews** can try a temporary label on a real case and report which details make returns or load-out easier. **Camera teams** can share both successful and failed reads. **Developers** can compare an independent decoder with the [published vectors](vectors.json).
@@ -106,3 +110,11 @@ Our goal is for a case labelled by one supplier to work with another supplier’
 [Report a field test](https://github.com/kinglevel/tour-caseQR/issues/new?template=field-test.md) with the printed width, distance, camera, lens, angle, lighting and what was recovered. Use demonstration labels when sharing photos. A detected square, a recovered ID and a verified full record are three different results.
 
 Before proposing changes, read [CONTRIBUTING.md](CONTRIBUTING.md). The showroom must agree with the specification. Run `npm run test:all` with Chrome installed.
+
+## Community and licence
+
+[Governance](GOVERNANCE.md) · [Roadmap](ROADMAP.md) · [Change log](CHANGELOG.md) · [Launch checklist](docs/launch.md)
+
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+
+The original code, specifications, examples, data and documentation in this project are licensed under the [Apache License 2.0](LICENSE). Commercial and proprietary implementations are welcome. You can implement the format without registration or fees. Follow the licence terms when redistributing project material. Third-party works and trademarks remain subject to their own terms.
