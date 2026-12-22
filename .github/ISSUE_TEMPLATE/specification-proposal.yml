@@ -1,0 +1,21 @@
+name: Specification proposal
+description: Propose a field or behaviour change for the draft.
+body:
+  - type: markdown
+    attributes: {"value": "Use demonstration data. For vulnerabilities follow [SECURITY.md](https://github.com/kinglevel/tour-caseQR/blob/main/SECURITY.md) privately."}
+  - type: textarea
+    id: "detail-0"
+    attributes: {"label": "Field problem", "description": "Who encounters it and how often?"}
+    validations: {"required": true}
+  - type: textarea
+    id: "detail-1"
+    attributes: {"label": "Proposed rule", "description": "Include an example record and alternatives."}
+    validations: {"required": true}
+  - type: textarea
+    id: "detail-2"
+    attributes: {"label": "Compatibility", "description": "What happens to issued labels, older readers and offline operation?"}
+    validations: {"required": true}
+  - type: textarea
+    id: "detail-3"
+    attributes: {"label": "Verification", "description": "Which vectors and tests demonstrate agreement?"}
+    validations: {"required": true}
