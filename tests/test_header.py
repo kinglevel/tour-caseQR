@@ -1,6 +1,6 @@
 import unittest
-from header import encode_layer, decode_layer, UnsupportedVersion, PayloadType
-from capacity import coarse_bytes, fine_bytes
+from caseqr.header import encode_layer, decode_layer, UnsupportedVersion, PayloadType
+from tools.capacity import coarse_bytes, fine_bytes
 
 
 class HeaderTests(unittest.TestCase):

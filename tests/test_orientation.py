@@ -1,6 +1,6 @@
 import unittest
 from zlib import crc32
-from orientation import Face, encode_orientation, decode_orientation
+from caseqr.orientation import Face, encode_orientation, decode_orientation
 
 
 class OrientationTests(unittest.TestCase):

@@ -1,6 +1,6 @@
 """CaseQR draft wheel records. A wheel is (diameter, width, swivel, x, y, z, brake)."""
 from itertools import permutations
-from dimensions import MM, geometry_scale, _parse, encode_dimensions, decode_dimensions, encode_length, decode_length
+from caseqr.dimensions import MM, geometry_scale, _parse, encode_dimensions, decode_dimensions, encode_length, decode_length
 
 
 SYMMETRIC = 0x40

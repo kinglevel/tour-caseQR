@@ -1,7 +1,7 @@
 from itertools import product
 import unittest
-from openings import Face, Mechanism, encode_openings, decode_openings
-from capacity import fine_bytes
+from caseqr.openings import Face, Mechanism, encode_openings, decode_openings
+from tools.capacity import fine_bytes
 
 
 class OpeningTests(unittest.TestCase):

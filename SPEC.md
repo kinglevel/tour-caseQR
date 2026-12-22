@@ -2,7 +2,7 @@
 
 **Draft for interoperability testing.** This document defines the decoded bytes. It is the normative reference for this draft. MUST, SHOULD and MAY indicate requirements, recommendations and permissions. Layout descriptions are required unless explicitly optional. V1 is still under review. Do not assume compatibility with earlier experimental labels bearing version 1.
 
-A physical case carries one or more copies of a two-layer identity marker plus a separate universal FRONT marker. Each tagged accessory has its own identity. The same bytes must be usable offline by independent implementations. Optical patterns, camera selection, error correction outside these bytes and recognition algorithms are out of scope. See the [operator guide](README.md) for printing and pairing.
+A physical case carries one or more copies of a two-layer identity marker plus a separate universal FRONT marker. Each tagged accessory has its own identity. The same bytes must be usable offline by independent implementations. Optical patterns, camera selection, error correction outside these bytes and recognition algorithms are out of scope. See the [operator guide](docs/operator-guide.md) for printing and pairing.
 
 ## Frame contract
 
@@ -33,7 +33,7 @@ Bits 7–6 identify the payload. Bits 5–0 hold the version number (0–63). Th
 | 10 | Universal orientation | `43 41 53 45 51 52 81` |
 | 11 | Reserved | Invalid |
 
-The [header codec](header.py) returns the payload type, version and remaining bytes. It does not validate the body. Verify integrity and matching identity UUIDs before combining coarse and fine reads. Universal orientation markers have no UUID. Earlier draft fine headers ending in `01` must be regenerated.
+The [header codec](caseqr/header.py) returns the payload type, version and remaining bytes. It does not validate the body. Verify integrity and matching identity UUIDs before combining coarse and fine reads. Universal orientation markers have no UUID. Earlier draft fine headers ending in `01` must be regenerated.
 
 ## Common identity fields
 
@@ -56,7 +56,7 @@ Every tagged object, including accessories, MUST have a permanent home departmen
 
 Follow [EventColoring department and flightcase rules](https://github.com/kinglevel/tour-EventColoring/blob/e78deeba6f8c14fb29110b3c0039e13a0b4199c1/colour/department.md). Use its department keys: `lighting`, `rigging`, `video`, `audio`, `power` (power and data), `staging`, `sfx`, `scenic`, `site`. These are defaults. Operators MAY create custom department keys such as `props` or `carpentry` without registration or an EventColoring update. Readers MUST display, sort by and preserve unfamiliar keys when reprinting, even offline. If no colour is configured, show the department in text alone. A later palette can assign a colour to the same key without reprinting the code.
 
-Encode the home department independently of colour. Readers must never require colour recognition. Bundle the [colour sets](department-sets.json) locally. Use one complete set per show, defaulting to standard. Scenic and site have no default colour. A show may use colour for departments or destinations, never both. If colours indicate destinations, keep destination markings separate and print the home department without a colour accent. Changing the show palette leaves the encoded identity unchanged.
+Encode the home department independently of colour. Readers must never require colour recognition. Bundle the [colour sets](caseqr/department-sets.json) locally. Use one complete set per show, defaulting to standard. Scenic and site have no default colour. A show may use colour for departments or destinations, never both. If colours indicate destinations, keep destination markings separate and print the home department without a colour accent. Changing the show palette leaves the encoded identity unchanged.
 
 Every identity label MUST encode exactly one equipment name in the coarse layer, including labels for lids, wheelboards and other accessories. Tagging a wheelboard remains optional. Universal orientation markers have no equipment name. Names MUST contain 1–16 characters, including at least one non-space character. Close scans read that same field. The fine layer carries no separate name. Reject overlong names without truncation. Only uppercase ASCII letters, digits, spaces and selected ASCII punctuation are allowed. Reject unsupported characters without silently transliterating them. This restriction applies only to equipment names. Custom department keys retain UTF-8 support.
 
@@ -159,14 +159,14 @@ Reject duplicate (role, UUID) pairs, self-links and use of the group UUID as an 
 
 Use a closed case with its normal transport lids fitted and handles stowed. Include protruding hardware. Facing FRONT, measure X to the right, Y towards the rear and Z upwards from the front-left-bottom corner of the bounding box. This origin need not touch the object.
 
-Keep the case's coordinate system fixed when placing it on a separate support. Describe the assembled load independently. See [research and worked examples](research.md) for the reasoning and unresolved details.
+Keep the case's coordinate system fixed when placing it on a separate support. Describe the assembled load independently. See [research and worked examples](docs/research.md) for the reasoning and unresolved details.
 
 ### Imperial and metric input
 
-Generators MUST accept metric and imperial dimensions and preserve their exact numerical values, without rounding or truncation. The [offline reference converter](dimensions.py) accepts explicit units (`mm`, `cm`, `m`, `in`, `ft`, `yd`), decimals with a point or comma, fractional inches and combined feet and inches. Do not use thousands separators.
+Generators MUST accept metric and imperial dimensions and preserve their exact numerical values, without rounding or truncation. The [offline reference converter](caseqr/dimensions.py) accepts explicit units (`mm`, `cm`, `m`, `in`, `ft`, `yd`), decimals with a point or comma, fractional inches and combined feet and inches. Do not use thousands separators.
 
 ```sh
-python3 dimensions.py "19 1/2 in" "600 mm" "2 ft 1 1/2 in" --system metric
+python3 caseqr/dimensions.py "19 1/2 in" "600 mm" "2 ft 1 1/2 in" --system metric
 # 495.3 × 600 × 647.7 mm
 # 7 bytes: 20c17aea60fd02
 ```
@@ -187,7 +187,7 @@ The reference encoder accepts additional measurements through `extra_lengths` fo
 
 ### Shared wheel specifications
 
-Mounting X, Y and Z identify the mounting plate centre in the case frame, using the swivel axis at the mounting plane for swivel wheels. All coordinates must lie inside or on the envelope. Diameter and width must be positive. The [wheel codec](wheels.py) stores a specification on its first appearance. Wheels share it when diameter, width and fixed/swivel type match exactly after conversion. Mounting X, Y, Z and brake availability belong to each wheel. A brake flag records hardware only.
+Mounting X, Y and Z identify the mounting plate centre in the case frame, using the swivel axis at the mounting plane for swivel wheels. All coordinates must lie inside or on the envelope. Diameter and width must be positive. The [wheel codec](caseqr/wheels.py) stores a specification on its first appearance. Wheels share it when diameter, width and fixed/swivel type match exactly after conversion. Mounting X, Y, Z and brake availability belong to each wheel. A brake flag records hardware only.
 
 Preserve input order. Use a reference whenever the specification already has an index. The enclosing fine layer supplies the wheel count. Each record starts with one flags byte followed by X, Y, Z. Bits are numbered from zero at the least significant bit.
 
@@ -221,7 +221,7 @@ This block costs 12 bytes with compact fields. Each extended length adds four by
 
 ## Body geometry
 
-[Reference codec](geometry.py) · [MVR and GDTF interoperability](mvr-gdtf.md)
+[Reference codec](caseqr/geometry.py) · [MVR and GDTF interoperability](docs/mvr-gdtf.md)
 
 The fine layer reserves one byte for the primitive. Bits 0–2 identify the shape and bits 3–4 select a direction. The closed transport envelope remains the outer bound. For shaped bodies, the base starts at Z = 0 unless an explicit bottom offset is present. The top is at the envelope height. Do not infer the base from wheel diameter.
 
@@ -260,7 +260,7 @@ The fine layer stores a one-byte count followed by one byte per opening. Record 
 
 Use unspecified for an unknown mechanism and custom for a known mechanism outside this list. The record describes construction. It conveys neither current open/closed state nor clearance for movement.
 
-For a rack with removable front and rear lids and a hinged top, the count is `03` and the [opening records](openings.py) are `09 11 2A` in hexadecimal.
+For a rack with removable front and rear lids and a hinged top, the count is `03` and the [opening records](caseqr/openings.py) are `09 11 2A` in hexadecimal.
 
 ## Universal orientation markers
 
@@ -279,7 +279,7 @@ The draft uses the seven-byte orientation header, one face byte at offset 7 (1 F
 | TOP | +Z | `43 41 53 45 51 52 81 05 74 3E 06 56` |
 | BOTTOM | −Z | `43 41 53 45 51 52 81 06 ED 37 57 EC` |
 
-Run `python3 orientation.py` to reproduce the vectors with the [reference codec](orientation.py). A reader can map the signature locally to `kinglevel/tour-caseQR` for later lookup. The marker contains no URL and requires no network connection.
+Run `python3 -m tools.orientation` to reproduce the vectors with the [reference codec](caseqr/orientation.py). A reader can map the signature locally to `kinglevel/tour-caseQR` for later lookup. The marker contains no URL and requires no network connection.
 
 ## Reader and writer conformance
 

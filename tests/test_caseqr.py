@@ -5,7 +5,7 @@ from zlib import crc32
 
 from caseqr import (Body, decode_pair, decode_coarse, decode_fine, encode_coarse,
                     encode_pair, encode_fine, ALPHABET)
-from vectors import examples, fixtures
+from tools.vectors import examples, fixtures
 
 
 def signed(data):
@@ -14,7 +14,7 @@ def signed(data):
 
 class FrameTests(unittest.TestCase):
     def test_vectors(self):
-        actual = json.loads(Path(__file__).with_name("vectors.json").read_text(encoding="utf-8"))
+        actual = json.loads((Path(__file__).resolve().parents[1] / "vectors.json").read_text(encoding="utf-8"))
         self.assertEqual(actual, json.loads(json.dumps(fixtures(),default=vars)))
         for key, row in actual["labels"].items():
             fields = row["input"]

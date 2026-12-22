@@ -1,6 +1,6 @@
 from fractions import Fraction
 import unittest
-from wheels import encode_geometry, decode_wheels
+from caseqr.wheels import encode_geometry, decode_wheels
 
 BOX = ("600 mm", "400 mm", "500 mm")
 

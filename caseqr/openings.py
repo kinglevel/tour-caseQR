@@ -1,6 +1,6 @@
 """CaseQR opening records. The fine-layer header carries the count."""
 from enum import IntEnum
-from orientation import Face
+from caseqr.orientation import Face
 
 
 class Mechanism(IntEnum):

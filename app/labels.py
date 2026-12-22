@@ -12,15 +12,15 @@ import numpy as np
 import qrcode
 from caseqr import (Body, CONSTRUCTIONS, DEPARTMENTS, OBJECTS, RELATIONS,
                     decode_pair, encode_pair)
-from dimensions import external_mm, display_mm, MM, _parse
+from caseqr.dimensions import external_mm, display_mm, MM, _parse
 from distance import K, locate, marked
-from geometry import VARIANTS
-from openings import Mechanism
-from orientation import Face, encode_orientation, decode_orientation
+from caseqr.geometry import VARIANTS
+from caseqr.openings import Mechanism
+from caseqr.orientation import Face, encode_orientation, decode_orientation
 from probe import read
-from wheels import corners, mirrored_order
+from caseqr.wheels import corners, mirrored_order
 
-COLOURS = json.loads((ROOT / "department-sets.json").read_text())["departmentSets"][0]["colours"]
+COLOURS = json.loads((ROOT / "caseqr" / "department-sets.json").read_text())["departmentSets"][0]["colours"]
 VECTORS = json.loads((ROOT / "vectors.json").read_text())["labels"]
 CATALOG = {
     "departments": DEPARTMENTS, "types": OBJECTS + ["custom"],

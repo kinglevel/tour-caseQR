@@ -1,7 +1,7 @@
 """Draft CaseQR body primitives inside the closed transport envelope."""
 from dataclasses import dataclass
-from dimensions import MM, _parse, geometry_scale, encode_length, decode_length, decode_dimensions
-from wheels import encode_geometry
+from caseqr.dimensions import MM, _parse, geometry_scale, encode_length, decode_length, decode_dimensions
+from caseqr.wheels import encode_geometry
 
 SHAPES = ("custom", "cuboid", "cylinder", "trapezoid", "wedge")
 VARIANTS = {

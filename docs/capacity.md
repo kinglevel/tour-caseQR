@@ -1,10 +1,10 @@
 # Two-distance capacity study
 
-Fine sizes below count occupied bytes including the CRC before padding to 160. Use the [v1 codec](caseqr.py) to validate actual records. Run `python3 capacity.py` to reproduce them. See the [optical simulation](optical/README.md) for a concrete alternative grid and its limitations. Physical labels remain untested.
+Fine sizes below count occupied bytes including the CRC before padding to 160. Use the [v1 codec](../caseqr/__init__.py) to validate actual records. Run `python3 -m tools.capacity` to reproduce them. See the [optical simulation](../optical/README.md) for a concrete alternative grid and its limitations. Physical labels remain untested.
 
 ## Proposed field split
 
-Each identity layer has its own six-byte `CASEQR` signature and one-byte type/version field. The coarse budget includes this header, a 16-byte UUID, four bytes for error detection, one packed department/type byte and 12 bytes for the 16-character name. Total **40 bytes**. Reserve zero for trailing padding. Reject all-padding and space-only names. A full 16-character name needs no terminator. Space has its own nonzero code. The [draft alphabet](SPEC.md#rental-sorting) uses all 63 nonzero codes. The fine estimate assumes a one-byte length for custom keys only.
+Each identity layer has its own six-byte `CASEQR` signature and one-byte type/version field. The coarse budget includes this header, a 16-byte UUID, four bytes for error detection, one packed department/type byte and 12 bytes for the 16-character name. Total **40 bytes**. Reserve zero for trailing padding. Reject all-padding and space-only names. A full 16-character name needs no terminator. Space has its own nonzero code. The [draft alphabet](../SPEC.md#rental-sorting) uses all 63 nonzero codes. The fine estimate assumes a one-byte length for custom keys only.
 
 The fine layer repeats the identity so it can be checked against the coarse read. Reject conflicting identities. Use the permanent home department and intended-use name for sorting. Neither proves what is packed. Changes require replacing the printed label while keeping the UUID.
 

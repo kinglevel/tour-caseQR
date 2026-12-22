@@ -1,5 +1,5 @@
 import unittest
-from dimensions import external_mm, encode_dimensions, decode_dimensions, MM, display_mm
+from caseqr.dimensions import external_mm, encode_dimensions, decode_dimensions, MM, display_mm
 
 
 class Dimensions(unittest.TestCase):
