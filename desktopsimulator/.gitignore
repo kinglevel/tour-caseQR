@@ -1,0 +1,7 @@
+# Test photographs and videos stay local.
+tests/**/*.jpeg
+tests/**/*.jpg
+tests/**/*.heic
+tests/**/*.MOV
+tests/**/*.mov
+tests/**/*.mp4

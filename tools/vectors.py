@@ -4,6 +4,7 @@ from uuid import UUID
 from pathlib import Path
 from caseqr import Body, encode_pair
 from caseqr.orientation import Face, encode_orientation
+from caseqr.v2 import encode_label
 
 BASE = UUID("550e8400-e29b-41d4-a716-446655440000")
 
@@ -45,7 +46,10 @@ def fixtures():
     for key, fields in examples().items():
         coarse, fine = encode_pair(**fields)
         labels[key] = dict(input=fields, coarse=coarse.hex(), fine=fine.hex())
-    return dict(labels=labels, orientation={f.name:encode_orientation(f).hex() for f in Face})
+    # Version 2 frames of the same input records, keyed like the labels above.
+    v2 = {key: dict(zip(("identity", "middle", "near"), (frame.hex() for frame in encode_label(**fields))))
+          for key, fields in examples().items()}
+    return dict(labels=labels, orientation={f.name:encode_orientation(f).hex() for f in Face}, v2=v2)
 
 
 if __name__ == "__main__":

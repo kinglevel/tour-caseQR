@@ -4,7 +4,7 @@
 
 **First print candidate: corner dots (pattern 3).** The goal is to preserve identity at low resolution. The quadrant variant recovers detail sooner. This is a feasibility study with simulated images. The [sample](sample.png) contains artificial test bytes and is unsuitable for asset tagging.
 
-See the [paired layout experiment](layout-study.md) and [print trial protocol](../docs/print-trials.md) for whitening, corner cues and fine-dot survival.
+See the [paired layout experiment](layout-study.md) and [print trial protocol](../docs/print-trials.md) for whitening, corner cues and fine-dot survival. The [v2 layer study](v2-study.md) simulates a separate far layer for identity. The [three-layer carrier](v2-carrier.md) built from it prints version 2 frames. The version 1 carrier described here is unchanged.
 
 ## Prior work
 

@@ -35,7 +35,7 @@ export function mountScanner({
       </div>
     </section>
     <section class="panel block scan-details">
-      <div class="between"><h2>Scan results</h2><span class="badge">V1 draft</span></div>
+      <div class="between"><h2>Scan results</h2><span class="badge">V1 and V2 drafts</span></div>
       <div id="scan-status" role="status"></div>
       <div id="scan-results"></div>
     </section>
@@ -101,9 +101,9 @@ export function mountScanner({
               : "Custom · read closer",
           ) +
           row("Object", nice(data.object_type)) +
+          (data.axes ? row("W × D × H", data.axes.join(" × ")) : "") +
           (full
-            ? row("W × D × H", data.axes.join(" × ")) +
-              row("Body", nice(data.body.shape)) +
+            ? row("Body", nice(data.body.shape)) +
               row("Construction", nice(data.construction)) +
               row(
                 "Openings",
@@ -127,13 +127,22 @@ export function mountScanner({
             : "")
         : row("Marker", "Universal face · no asset UUID");
       const layer = full
-        ? "Both layers"
-        : data
-          ? "Identity only"
-          : "Orientation";
-      card.innerHTML = `<div class="between"><h2>${esc(data?.name || entry.face)}</h2><span class="badge">${layer}</span></div>
+        ? entry.version === 2
+          ? "All three layers"
+          : "Both layers"
+        : kind === "summary"
+          ? "Identity and dimensions"
+          : data
+            ? "Identity only"
+            : "Orientation";
+      const closer = {
+        coarse: "Move closer to read the physical details.",
+        identity: "Version 2 label. Move closer to read the name and dimensions.",
+        summary: "Version 2 label. Move closer to read the physical details.",
+      }[kind];
+      card.innerHTML = `<div class="between"><h2>${esc(data ? data.name || "Name not read at this distance" : entry.face)}</h2><span class="badge">${layer}</span></div>
         <dl>${facts}</dl>
-        ${kind === "coarse" ? "<p>Move closer to read the physical details.</p>" : ""}
+        ${closer ? "<p>" + closer + "</p>" : ""}
         ${example ? "<p>Demonstration ID. Templates receive a new UUID.</p>" : ""}
         <details><summary>Decoded data and bytes</summary><pre>${esc(JSON.stringify(entry, null, 2))}</pre></details>
         <div class="actions">
@@ -156,7 +165,7 @@ export function mountScanner({
                   : "This keeps the scanned UUID. Only reprint it for the same object."),
             )
           )
-            openRecord(data, example);
+            openRecord(data, example, entry.version === 2 ? 2 : 1);
         };
       results.append(card);
     }

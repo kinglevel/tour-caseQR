@@ -78,8 +78,25 @@ try {
   assert.equal(blocked.status, 503);
   await writeFile(spec, original);
   await waitFor("passed");
+  // The version 2 draft is under the same lock.
+  const spec2 = join(dst, "SPEC-v2.md");
+  const original2 = await readFile(spec2, "utf8");
+  await writeFile(spec2, original2 + "\nUnreviewed change\n");
+  await waitFor("failed");
+  assert.equal(
+    (
+      await fetch(url + "/api", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: '{"action":"render"}',
+      })
+    ).status,
+    503,
+  );
+  await writeFile(spec2, original2);
+  await waitFor("passed");
   console.log(
-    "Unreviewed specification edit blocked generation. Restoring it restored service.",
+    "Unreviewed edits to either specification blocked generation. Restoring them restored service.",
   );
 } finally {
   server?.kill();
