@@ -4,9 +4,9 @@
 
 [Try the generator](#try-a-case) · [Operator guide](docs/operator-guide.md) · [V1 draft](SPEC.md) · [Build a reader](#build-a-reader) · [Contribute](#help-test-caseqr)
 
-## Keep the same label across tours
+## Roadcase identification standard for touring crews
 
-CaseQR’s job is to identify the physical case. Assign its UUID once and keep the label on the shell as long as it remains readable and accurate. Anyone can issue an ID offline, without registration or a central database.
+Flightcase identification starts with the shell. Assign its UUID once and keep the same label across tours as long as it remains readable and accurate. Changing the contents leaves the case identity intact. Anyone can issue an ID offline, without registration or a central database.
 
 **Tour and logistics software handles per-tour labelling.** Use the CaseQR UUID to link the case to each job in your own system. That system can print temporary labels with the tour name, truck number, destination or unload order. Change those assignments as often as needed without replacing the CaseQR label.
 
@@ -72,6 +72,12 @@ Open the [local generator](http://127.0.0.1:4173). The first run downloads depen
 See the [operator guide](docs/operator-guide.md) for reprints, exact metric and imperial measurements, [EventNaming](https://github.com/kinglevel/tour-EventNaming) abbreviations and [EventColoring](https://github.com/kinglevel/tour-EventColoring) department colours.
 
 ## Build a reader
+
+Found a **CASEQR optical marker** labelled **CASEQR V1** or **CaseQRV1**? Both spellings refer to the same draft. The printed repository address takes you to [kinglevel/tour-caseQR](https://github.com/kinglevel/tour-caseQR).
+
+### Dual-layer optical barcode
+
+The coarse layer carries the case identity. At closer range, the fine layer adds physical details. Both share one square.
 
 Start with the [optical mapping](optical/README.md#discovering-the-format-from-pixels) to extract the two data streams. Both begin with ASCII `CASEQR`. Use the [binary specification](SPEC.md) to interpret them. To try the decoding step without a camera, run this Python example from the repository root.
 
