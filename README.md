@@ -75,6 +75,8 @@ See the [operator guide](docs/operator-guide.md) for reprints, exact metric and 
 
 Found a **CASEQR optical marker** labelled **CASEQR V1** or **CaseQRV1**? Both spellings refer to the same draft. The printed repository address takes you to [kinglevel/tour-caseQR](https://github.com/kinglevel/tour-caseQR).
 
+[Identify a marker from a photo](docs/recognition.md) · [Compare example images and decoded data](examples/) · [AI and reader summary](llms.txt)
+
 ### Dual-layer optical barcode
 
 The coarse layer carries the case identity. At closer range, the fine layer adds physical details. Both share one square.
