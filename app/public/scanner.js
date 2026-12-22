@@ -19,7 +19,7 @@ export function mountScanner({
     `<div class="work scan-layout">
     <section class="panel">
       <div class="scan-screen" id="scan-drop">
-        <div id="scan-empty">${icon("scan-line")}<h2>Drop a label image here</h2><p>PNG, JPEG, WebP or exported SVG</p></div>
+        <div id="scan-empty">${icon("scan-line")}<h2>Choose a label or use the camera</h2><p>Drop a PNG, JPEG, WebP or exported SVG</p></div>
         <img id="scan-image" hidden alt="Selected marker">
         <video id="scan-video" autoplay muted playsinline hidden></video>
       </div>
@@ -166,6 +166,11 @@ export function mountScanner({
     if (!blob || blob.size > 16 * 1024 * 1024)
       throw Error("Choose an image up to 16 MiB.");
     status.textContent = "Reading marker layers…";
+    if (document.documentElement.hasAttribute("data-static")) {
+      const results = await window.caseqrBrowser.scan(blob);
+      if (seq === id) render(results);
+      return;
+    }
     controller = new AbortController();
     const response = await fetch("/decode", {
       method: "POST",
@@ -200,7 +205,7 @@ export function mountScanner({
           blob.type,
         )
       )
-        throw Error("Use a PNG, JPEG, WebP or exported SVG.");
+        throw Error("Use a Drop a PNG, JPEG, WebP or exported SVG.");
       url = URL.createObjectURL(blob);
       preview.src = url;
       await preview.decode();
@@ -219,6 +224,7 @@ export function mountScanner({
   }
   function choose(blob) {
     if (blob) load(() => blob);
+    file.value = "";
   }
   $("#browse-scan").onclick = () => file.click();
   file.onchange = () => choose(file.files[0]);

@@ -2,6 +2,12 @@
 
 [Project overview](../README.md) · [Binary specification](../SPEC.md)
 
+## Scan or create at caseqr.org
+
+Open [caseqr.org](https://caseqr.org/) on desktop or mobile. Scanner opens by default. Choose **Use camera** to grant camera access, or **Choose image** for an existing file. Select [Generator](https://caseqr.org/#generator) to make a label. Narrow screens show **Scan**, **Create**, **Examples**, **Faces** and **Spec**.
+
+The hosted version runs the codec in your browser. Case fields and photos stay on your device. Allow the initial download to finish before disconnecting. Reloading, sample images, orientation sheets and the specification may need connectivity.
+
 ## Run the tag showroom
 
 Use Node.js 22+ and Python 3.12. From the repository root run:

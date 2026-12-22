@@ -2,7 +2,7 @@
 
 **One physical case, one long-lived identity.** CaseQR gives a roadcase or flight case a globally unique identifier (UUID) that crews, cameras and software can read offline across tours, companies and countries.
 
-[Try the generator](#try-a-case) · [Operator guide](docs/operator-guide.md) · [V1 draft](SPEC.md) · [Build a reader](#build-a-reader) · [Contribute](#help-test-caseqr)
+[Scan at caseqr.org](https://caseqr.org/) · [Generate a label](https://caseqr.org/#generator) · [Run locally](#try-a-case) · [Operator guide](docs/operator-guide.md) · [V1 draft](SPEC.md) · [Build a reader](#build-a-reader) · [Contribute](#help-test-caseqr)
 
 ## Roadcase identification standard for touring crews
 
@@ -56,6 +56,10 @@ For a 200 mm marker, **5 m** is the first coarse-read target and **10 m** is the
 
 ## Try a case
 
+Open [caseqr.org](https://caseqr.org/) on a phone or desktop and choose **Try an example**. Scanner opens first. Choose [Generator](https://caseqr.org/#generator) to create a label. On small screens the first two tabs are **Scan** and **Create**.
+
+The site downloads the reader and generator to your browser. Images, camera frames and case data stay on your device. Once loaded, you can scan and generate in the open tab without a connection. For offline starts, install the local app.
+
 Install Node.js 22+ and Python 3.12. Run these commands from the repository root.
 
 ```sh
@@ -63,7 +67,7 @@ npm ci
 npm run app
 ```
 
-Open the [local generator](http://127.0.0.1:4173). The first run downloads dependencies. After setup the app works offline.
+Open the [local generator](http://127.0.0.1:4173/#generator). The first run downloads dependencies. After setup the app works offline.
 
 1. Open **Showroom**, find **MAC AURA** and choose **Use** to create a fresh ID.
 2. Select **80 × 60 cm**, then **120 × 60 cm**. Rotate the 3D view and watch the corner mounts follow the edges. Check the actual case measurements before printing.
@@ -111,6 +115,7 @@ print(case["name"], case["department"], *case["axes"])
 | --- | --- |
 | [SPEC.md](SPEC.md) and [vectors.json](vectors.json) | V1 byte layout and reproducible examples |
 | [caseqr/](caseqr/) | Python codec, measurement rules and offline dictionaries |
+| [deploy/](deploy/) | Browser build, tests and secure hosting for caseqr.org |
 | [app/](app/) | Local generator, showroom, 3D preview and browser checks |
 | [optical/](optical/) | Experimental reader, print targets and simulations |
 | [tests/](tests/) and [tools/](tools/) | Codec tests, independent JavaScript checks and fixture generators |

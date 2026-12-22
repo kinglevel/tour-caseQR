@@ -102,7 +102,9 @@ const notify = (msg) => {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (box.style.display = ""), 2800);
 };
+const inBrowser = document.documentElement.hasAttribute("data-static");
 async function request(action, data = {}) {
+  if (inBrowser) return window.caseqrBrowser.request({ action, ...data });
   const res = await fetch("/api", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -893,11 +895,15 @@ async function route() {
   modal.close();
   app.oninput = null;
   const hash = location.hash.slice(1);
-  page = ["scanner", "showroom", "orientation", "spec"].includes(hash)
+  page = ["scanner", "generator", "showroom", "orientation", "spec"].includes(
+    hash,
+  )
     ? hash
-    : "generator";
+    : "scanner";
   for (const a of document.querySelectorAll("nav a"))
-    a.classList.toggle("active", a.hash === "#" + page);
+    if (a.classList.toggle("active", a.hash === "#" + page))
+      a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
   document.title = "CaseQR · " + nice(page);
   window.scrollTo(0, 0);
   app.innerHTML = checker();
@@ -905,7 +911,7 @@ async function route() {
     if (page === "spec") {
       app.innerHTML =
         '<article class="doc panel">' +
-        (await (await fetch("/spec")).json()).html +
+        (await (await fetch(inBrowser ? "/spec.json" : "/spec")).json()).html +
         "</article>";
       for (const a of app.querySelectorAll("a[href]")) {
         if (a.getAttribute("href") === "docs/operator-guide.md")
@@ -919,7 +925,7 @@ async function route() {
     if (lastState !== "passed") {
       if (lastState === "failed")
         app.innerHTML =
-          '<div class="loading danger">Checks failed. Generation is disabled. See the app terminal.</div>';
+          '<div class="loading danger">Checks failed. Generation is disabled. Check the installation and reload.</div>';
       return;
     }
     if (!catalog) catalog = await request("catalog");
@@ -966,7 +972,9 @@ async function route() {
 async function health() {
   let data;
   try {
-    data = await (await fetch("/status")).json();
+    data = inBrowser
+      ? await window.caseqrBrowser.ready
+      : await (await fetch("/status")).json();
   } catch {
     data = { state: "failed" };
   }
@@ -983,14 +991,14 @@ async function health() {
     }[data.state];
     route();
   }
-  setTimeout(health, 1300);
+  if (!inBrowser) setTimeout(health, 1300);
 }
 $("#health").onclick = () =>
   popup(
     "Specification checks",
     '<div class="block"><h3>CaseQR v1 · ' +
       esc(lastState) +
-      "</h3><p>Binary codecs, published vectors, optical round trips and exported label contents are checked on startup and after source changes.</p><p>The optical layout is experimental. Physical scanning performance is unverified.</p>" +
+      "</h3><p>Binary codecs, published vectors, optical round trips and exported label contents are tested before release. Each generated label is checked locally.</p><p>The optical layout is experimental. Physical scanning performance is unverified.</p>" +
       (checked
         ? "<p>Last passed " + new Date(checked).toLocaleString() + "</p>"
         : "") +

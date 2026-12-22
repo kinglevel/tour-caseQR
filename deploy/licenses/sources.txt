@@ -1,0 +1,6 @@
+Pyodide 0.29.3, unmodified browser runtime, MPL 2.0
+Source https://github.com/pyodide/pyodide/tree/0.29.3
+CPython 3.13.2 https://github.com/python/cpython/tree/v3.13.2
+The NumPy and OpenCV wheels include their license metadata.
+ZXing-C++ (Apache-2.0) https://github.com/zxing-cpp/zxing-cpp
+CaseQR https://github.com/kinglevel/tour-caseQR

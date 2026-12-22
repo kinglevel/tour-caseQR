@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>CaseQR · Tag generator</title>
+    <title>CaseQR · Scanner</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/style.css" />
     <script defer src="/icons.js"></script>
@@ -12,7 +12,7 @@
   <body>
     <header>
       <div class="wrap bar">
-        <a class="brand" href="#generator" aria-label="CaseQR home">
+        <a class="brand" href="#scanner" aria-label="CaseQR home">
           <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
             <rect width="36" height="36" rx="8" fill="#17191b" />
             <path fill="#fff" d="M6 6h10v10H6zm14 0h10v10H20zM6 20h10v10H6z" />
@@ -20,13 +20,27 @@
             <path fill="#ffca16" d="M20 20h6v5h4v5h-6v-5h-4z" /></svg
           >CaseQR</a
         >
-        <nav>
+        <nav aria-label="Main">
+          <a href="#scanner"
+            ><i data-lucide="scan"></i><span>Scanner</span
+            ><span class="compact">Scan</span></a
+          >
           <a href="#generator"
-            ><i data-lucide="sliders-horizontal"></i>Generator</a
-          ><a href="#scanner"><i data-lucide="scan"></i>Scanner</a
-          ><a href="#showroom"><i data-lucide="layout-grid"></i>Showroom</a
-          ><a href="#orientation"><i data-lucide="scan-line"></i>Orientation</a
-          ><a href="#spec"><i data-lucide="book-open"></i>Specification</a>
+            ><i data-lucide="sliders-horizontal"></i><span>Generator</span
+            ><span class="compact">Create</span></a
+          >
+          <a href="#showroom"
+            ><i data-lucide="layout-grid"></i><span>Showroom</span
+            ><span class="compact">Examples</span></a
+          >
+          <a href="#orientation"
+            ><i data-lucide="scan-line"></i><span>Orientation</span
+            ><span class="compact">Faces</span></a
+          >
+          <a href="#spec"
+            ><i data-lucide="book-open"></i><span>Specification</span
+            ><span class="compact">Spec</span></a
+          >
         </nav>
         <button id="health">
           <span class="dot"></span><span id="state">Checking…</span>

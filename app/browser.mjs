@@ -6,15 +6,20 @@ import { once } from "node:events";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 
-const server = spawn(process.execPath, ["app/server.mjs"], {
-  env: { ...process.env, PORT: "0" },
-  stdio: ["ignore", "pipe", "inherit"],
-});
+const port = Number(process.env.CASEQR_SITE_PORT);
+const server = port
+  ? null
+  : spawn(process.execPath, ["app/server.mjs"], {
+      env: { ...process.env, PORT: "0" },
+      stdio: ["ignore", "pipe", "inherit"],
+    });
 let browser;
 try {
-  const [message] = await once(server.stdout, "data");
-  const url = message.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0];
-  for (let i = 0; i < 120; i++) {
+  const [message] = port ? [] : await once(server.stdout, "data");
+  const url = port
+    ? "http://127.0.0.1:" + port
+    : message.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+  for (let i = 0; !port && i < 120; i++) {
     const { state } = await (await fetch(url + "/status")).json();
     assert.notEqual(state, "failed");
     if (state === "passed") break;
@@ -44,10 +49,28 @@ try {
   });
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
-  page.setDefaultTimeout(12000);
+  if (port) {
+    page.on("console", (msg) => {
+      if (msg.type() === "error") console.error(msg.text());
+    });
+    page.on("request", (req) => {
+      const target = new URL(req.url());
+      if (["blob:", "data:"].includes(target.protocol)) return;
+      if (target.origin !== url || target.search || req.method() !== "GET")
+        errors.push("Unexpected network request " + target.origin);
+    });
+  }
+  page.setDefaultTimeout(port ? 30000 : 12000);
   const ready = () => page.waitForSelector("#download:enabled");
   await page.goto(url);
+  await page.waitForSelector("#camera");
+  assert.equal(
+    await page.getAttribute('nav a:first-child[aria-current="page"]', "href"),
+    "#scanner",
+  );
+  await page.click('nav a:nth-child(2)[href="#generator"]');
   await ready();
+  if (port) await page.context().setOffline(true);
   const uuid = await page.inputValue("#uuid");
   await page.fill("#name", "Test 125A");
   await page.selectOption("#department", "power");
@@ -69,6 +92,22 @@ try {
   });
   await page.waitForSelector(".edit-scan");
   assert((await page.textContent("#scan-results")).includes(uuid));
+  if (port) {
+    const [front] = JSON.parse(await readFile(".site-dist/faces.json", "utf8"));
+    await page.setInputFiles("#scan-file", {
+      name: "front.svg",
+      mimeType: "image/svg+xml",
+      buffer: Buffer.from(front.svg),
+    });
+    await page.waitForSelector("#scan-results h2:text-is('FRONT')");
+    await page.setInputFiles("#scan-file", {
+      name: "tag.svg",
+      mimeType: "image/svg+xml",
+      buffer: Buffer.from(svg),
+    });
+    await page.waitForSelector(".edit-scan");
+    await page.context().setOffline(false);
+  }
   page.once("dialog", (dialog) => dialog.accept());
   await page.click(".edit-scan");
   await ready();
@@ -179,6 +218,27 @@ try {
       ),
       path + " overflows",
     );
+    for (const [width, height] of [
+      [320, 568],
+      [375, 812],
+      [768, 1024],
+      [844, 390],
+      [1024, 768],
+      [1440, 900],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      assert(
+        await page.evaluate(() => {
+          const nav = document.querySelector("nav");
+          return (
+            document.documentElement.scrollWidth <= innerWidth &&
+            nav.scrollWidth <= nav.clientWidth + 1
+          );
+        }),
+        path + " overflow at " + width,
+      );
+    }
     if (path === "scanner") {
       await page.click("#try-scan");
       await page.waitForSelector(".edit-scan");
@@ -232,5 +292,5 @@ try {
   );
 } finally {
   await browser?.close();
-  server.kill();
+  server?.kill();
 }

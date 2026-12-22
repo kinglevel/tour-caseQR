@@ -3,3 +3,8 @@ node_modules/
 __pycache__/
 *.pyc
 .DS_Store
+
+.site-cache/
+.site-dist/
+.env
+.env.*

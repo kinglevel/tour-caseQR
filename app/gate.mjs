@@ -21,7 +21,14 @@ try {
   await cp(process.cwd(), dst, {
     recursive: true,
     filter: (f) =>
-      ![".git", ".venv", "node_modules", "__pycache__"].includes(basename(f)),
+      ![
+        ".git",
+        ".venv",
+        "node_modules",
+        "__pycache__",
+        ".site-dist",
+        ".site-cache",
+      ].includes(basename(f)),
   });
   for (const name of [".venv", "node_modules"])
     await symlink(join(process.cwd(), name), join(dst, name), "dir");
