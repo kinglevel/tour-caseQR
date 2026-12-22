@@ -56,7 +56,7 @@ For a 200 mm marker, **5 m** is the first coarse-read target and **10 m** is the
 
 ### Version 2 experiment
 
-A [version 2 draft](SPEC-v2.md) puts the same record on a [three-layer carrier](optical/v2-carrier.md). The largest cells hold only the UUID, home department and object type, so the identity reads from further away. In [simulation and screen photographs](optical/v2-study.md) it read at about two thirds of the pixels version 1 needs. The generator can print either version and the scanner reads both. Version 2 is unreviewed and has not been printed and tested on cases.
+A [version 2 draft](SPEC-v2.md) puts the same record on a [three-layer carrier](optical/v2-carrier.md). The largest cells hold only the UUID, home department and object type, so the identity reads from further away. In [simulation and screen photographs](optical/v2-study.md) it read at about two thirds of the pixels version 1 needs. The generator can print either version and the scanner reads both. Version 2 is experimental and has not been printed and tested on cases.
 
 ## Try a case
 
