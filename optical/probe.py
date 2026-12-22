@@ -65,7 +65,7 @@ def refine(src, contour):
     return np.float32(result)
 
 
-def sample(image):
+def candidates(image):
     # Locate an isolated dark perimeter without passing render coordinates to the reader.
     _, mask = cv.threshold(image, 0, 255, cv.THRESH_BINARY_INV | cv.THRESH_OTSU)
     contours = cv.findContours(mask, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_NONE)[0]
@@ -81,6 +81,11 @@ def sample(image):
         size = N*12
         dst = np.float32([[0,0],[size,0],[size,size],[0,size]]) - .5
         rect = cv.warpPerspective(image, cv.getPerspectiveTransform(src, dst), (size, size))
+        yield src, rect
+
+
+def sample(image):
+    for _, rect in candidates(image):
         yield rect
 
 

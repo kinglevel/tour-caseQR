@@ -52,7 +52,7 @@ A person recognizes a familiar trunk by its tape and wear. A camera in another w
 
 The distinction between **what stays with the case** and **what changes on each job** matters for robotics. The label describes the physical object. Current contents, weight, destination, brake engagement and obstacles need other information. A robot would still need to observe the scene before moving anything.
 
-For a 200 mm marker, **5 m** is the first coarse-read target and **10 m** is the stretch goal. These are engineering goals. See the [camera simulations and their limits](optical/README.md#iphone-distance-targets).
+For a 200 mm marker, **5 m** is the first coarse-read target and **10 m** is the stretch goal. These are engineering goals. See the [camera simulations and their limits](optical/README.md#iphone-distance-targets) and the [warehouse recognition benchmark](optical/warehouse.md).
 
 ## Try a case
 
