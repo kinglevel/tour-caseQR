@@ -135,3 +135,7 @@ Counts are exact identity recoveries per 30 synthetic trials with the tabbed fra
 After rectification, try each quarter turn. Ignore the perimeter and two white cells inside it. Read the central colour of each data cell left to right, then top to bottom. Pack white as 1, black as 0, most significant bit first. Continue across the 31-cell row boundary without padding. The first 56 cells of a clean v1 identity marker yield `43 41 53 45 51 52 01` (`CASEQR` followed by the coarse tag).
 
 Independently, read the contrasting corners of the first 28 cells as top left 00, top right 01, bottom left 10 and bottom right 11. The same packing yields `43 41 53 45 51 52 41`. This second copy of the signature also identifies the fine layer. Neither check needs a UUID database. These are discovery clues only. Damage can obscure them, so try error correction before rejecting a candidate and validate both frames before trusting asset data. See the [blind trial](../CONTRIBUTING.md#blind-recognition-test).
+
+## Dark backgrounds
+
+The current reference reader searches external contours. In a showroom screenshot test, a dark surround connected around the label and the reader missed the inner marker. Cropping to the printed label recovered both layers. The three examples in the [department image](../docs/images/departments.png) also decoded individually against a light surround at native resolution. This is a detector limitation observed on rendered images. Include uncropped photographs of labels on black cases in field trials and compare them with crops of the same frames.

@@ -1,9 +1,9 @@
-"""Generate deterministic interoperability fixtures with python3 vectors.py."""
+"""Generate deterministic interoperability fixtures with python3 -m tools.vectors."""
 import json
 from uuid import UUID
 from pathlib import Path
 from caseqr import Body, encode_pair
-from orientation import Face, encode_orientation
+from caseqr.orientation import Face, encode_orientation
 
 BASE = UUID("550e8400-e29b-41d4-a716-446655440000")
 
@@ -50,4 +50,4 @@ def fixtures():
 
 if __name__ == "__main__":
     data = json.dumps(fixtures(), indent=2, ensure_ascii=False, default=vars)
-    Path(__file__).with_name("vectors.json").write_text(data+"\n", encoding="utf-8")
+    (Path(__file__).resolve().parents[1] / "vectors.json").write_text(data+"\n", encoding="utf-8")

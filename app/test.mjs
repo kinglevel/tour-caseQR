@@ -20,7 +20,7 @@ if (digest !== readFileSync("app/spec.sha256", "utf8").trim())
     "SPEC.md changed. Review the codec, fixtures and showroom before updating app/spec.sha256. See CONTRIBUTING.md.",
   );
 run(python, ["-B", "-m", "unittest"]);
-run(process.execPath, ["check_vectors.mjs"]);
+run(process.execPath, ["tests/check_vectors.mjs"]);
 run(python, ["-B", "optical/check.py"]);
 run(python, ["-B", "app/check_labels.py"]);
 run(process.execPath, ["app/check-model.mjs"]);

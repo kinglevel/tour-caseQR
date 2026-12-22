@@ -2,7 +2,7 @@
 from enum import IntEnum
 from zlib import crc32
 
-from header import HEADER_SIZE, PayloadType, decode_layer, encode_layer
+from caseqr.header import HEADER_SIZE, PayloadType, decode_layer, encode_layer
 
 
 class Face(IntEnum):
@@ -28,8 +28,3 @@ def decode_orientation(payload: bytes) -> Face:
     if crc32(payload[:-4]) != int.from_bytes(payload[-4:], "big"):
         raise ValueError("Orientation checksum mismatch")
     return Face(layer.body[0])
-
-
-if __name__ == "__main__":
-    for face in Face:
-        print(face.name, encode_orientation(face).hex(" "))

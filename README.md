@@ -1,156 +1,102 @@
-# CaseQR (tour-caseQR)
+# CaseQR
 
-An open, offline identification format for touring cases and transport accessories. Anyone can issue an identity without registration. A single physical frame carries a distant identity and a close physical description. A separate universal FRONT marker identifies the reference face.
+**Open, offline identification for roadcases and flight cases.** Built for rental crews today and for the cameras and robots that could help them sort returns, plan truck loads and reunite equipment on site.
 
-**V1 binary draft** · [Specification](SPEC.md) · [Test vectors](vectors.json) · [Reference codec](caseqr.py) · [Capacity study](capacity.md)
+[Try the generator](#try-a-case) · [Operator guide](docs/operator-guide.md) · [V1 draft](SPEC.md) · [Build a reader](#build-a-reader) · [Contribute](#help-test-caseqr)
 
-| Payload | Size | What a reader learns |
-| --- | ---: | --- |
-| Coarse | 40 bytes | UUID, department code, object type and name |
-| Fine | 160 bytes | Matching identity, exact dimensions, construction, body, openings, wheels, group and links |
-| Orientation | 12 bytes | One universal face, independent of any object |
+A truck comes back with black cases from three suppliers. Two trunks say **MAC AURA**. Both go to lighting, but only one belongs in the next load. How can a crew or a camera tell them apart when the supplier’s inventory system is unavailable?
 
-The [binary specification](SPEC.md) governs byte layout. For review, this draft fixes fine frames at 160 bytes with zero padding, excludes detachable boards from the standalone case envelope, and assigns construction and relationship codes. Review these choices before publishing permanent labels. The optical carrier remains experimental.
+CaseQR gives each physical case a permanent ID that anyone can issue offline. The label prints the short name and home department for the crew. A compatible reader can distinguish the two cases by ID and read their dimensions directly from the label. A local load list can then tell the crew which one goes back out.
 
-## Run the tag showroom
+![Three demonstration labels from the showroom, MAC AURA for lighting, AMP RACK for audio and LED PANELS for video](docs/images/departments.png)
 
-Use Node.js 22+ and Python 3.12. From this directory run:
+*These examples have shared demonstration IDs. Generate a fresh identity for each real object.*
+
+> **V1 is a working draft.** You can generate labels, inspect their data and test the reference reader on rendered images today. The identity symbol uses an experimental optical format. Ordinary phone QR scanners cannot be relied on to read it. Field performance remains unverified.
+
+## One label through the touring cycle
+
+### Sort a mixed return
+
+The name and department stay readable without a device. A camera that resolves the coarse layer could also recover the unique ID, object type, short name and department code. Two identical names are fine. Each shell keeps its own ID across jobs and reprints. No supplier registration or shared database is required.
+
+### Check the next truck load
+
+The example below is a **600 × 400 × 500 mm** lighting trunk. Its height includes the permanently fitted wheels. A close read also describes four swivel wheels, two with brakes, and a hinged top. A loader can compare its footprint with the remaining floor space. A planning tool can use those same measurements without retyping them.
+
+![CaseQR showroom rendering of the MAC AURA trunk with four wheels and the matching printable label](docs/images/trunk.png)
+
+*The showroom builds the preview from decoded data. Handles, trim and sticker placement are illustrations. A removable wheelboard is measured separately.*
+
+### Find the missing wheelboard on site
+
+At load-out, the **PROP RACK** is ready but its board is missing. In the [paired example](vectors.json), the rack carries the ID of **PROP RACK WB**. A crew member could scan candidate boards in the loading bay and confirm the exact match, even offline. The same approach works for tagged lids.
+
+A tag cannot report where an unseen board is. A camera system that records sightings could add a last-seen location. [Pairing is optional](docs/operator-guide.md#wheelboard-pairing), so a rental company can start with cases alone.
+
+## Why this matters for machine vision
+
+A person recognizes a familiar trunk by its tape and wear. A camera in another warehouse may never have seen it. A common label gives both warehouses the same starting point, even when they use different inventory software.
+
+| What a system can read | What a warehouse could do with it |
+| --- | --- |
+| Coarse layer · 40 bytes | Identify a case and suggest a return lane using its home department |
+| Fine layer · 160 bytes | Compare external dimensions with a load plan and check accessory IDs |
+| Separate FRONT marker · 12 bytes | Establish which face the case owner designated as front |
+
+The distinction between **what stays with the case** and **what changes on each job** matters for robotics. The label describes the physical object. Current contents, weight, destination, brake engagement and obstacles need other information. A robot would still need to observe the scene before moving anything.
+
+For a 200 mm marker, **5 m** is the first coarse-read target and **10 m** is the stretch goal. These are engineering goals. See the [camera simulations and their limits](optical/README.md#iphone-distance-targets).
+
+## Try a case
+
+Install Node.js 22+ and Python 3.12. Run these commands from the repository root.
 
 ```sh
 npm ci
 npm run app
 ```
 
-Open [the local app](http://127.0.0.1:4173). The first run creates a Python virtual environment and downloads the required packages. After setup the app uses local assets, code and dictionaries. No external API or account is needed. Set `PORT` to change the loopback port. Stop with Ctrl+C.
+Open the [local generator](http://127.0.0.1:4173). The first run downloads dependencies. After setup the app works offline.
 
-- **Generator** edits one physical identity. Set dimensions, openings, wheel positions and relationships. Choose a [touring footprint](research.md#touring-footprints) in cm or type custom measurements. Width and depth edits preserve the edge offsets of four mirrored mounts. Check other layouts manually. Inspect the binary frames, download an SVG or print at actual size. Marker width includes the white margin. The two asset bands and version line add height.
-- **Showroom** includes twelve example tags with department filters and on-screen inspection. Use a template to create a fresh UUID without example links or compatibility membership. Example exports carry demonstration UUIDs. Use the generator for real objects.
-- **Orientation** provides the six universal face codes using a standard QR byte-mode carrier. A binary-aware reader is required. The experimental identity carrier uses a custom dual-resolution layout.
-- **Specification** reads the local v1 draft. The app does not store drafts across reloads. Save the input and frames through the binary inspector before closing the page.
+1. Open **Showroom**, find **MAC AURA** and choose **Use** to create a fresh ID.
+2. Select **80 × 60 cm**, then **120 × 60 cm**. Rotate the 3D view and watch the corner mounts follow the edges. Check the actual case measurements before printing.
+3. Pick a marker width and inspect the bytes. Export the SVG for a trial print. Add a separate **FRONT** marker from **Orientation** to the designated face.
 
-**Repository rule:** the showroom must agree with the specification. Generation is blocked until local conformance checks pass. See [testing and specification review](CONTRIBUTING.md) and run `npm run test:all` with Chrome before merging changes.
+See the [operator guide](docs/operator-guide.md) for reprints, exact metric and imperial measurements, [EventNaming](https://github.com/kinglevel/tour-EventNaming) abbreviations and [EventColoring](https://github.com/kinglevel/tour-EventColoring) department colours.
 
-### Interactive 3D preview
+## Build a reader
 
-The generator and expanded identity previews show the 3D model alongside the label. Choose a marker width preset (50, 75, 100, 150, 200 or 300 mm), drag the slider or enter a whole number from 1 to 5000 mm. Drag to orbit, use the wheel or zoom buttons, toggle the yellow envelope, and reset with the circular arrow. With the canvas focused, use arrow keys, +, − and Home. The preview needs WebGL 2 and runs offline.
-
-The preview uses the decoded fine layer and shows display dimensions in millimetres. It preserves the encoded values and units in the binary payload. Custom geometry shows only the known envelope. A label appears at the selected print size when a suitable front surface is available. Cuboids use object type and construction to illustrate racks, drawers, trunks, platforms and other equipment. Face details, handles, stacking cups, label placement and wheel brackets are illustrative. Switching type preserves the declared shape, openings, measurements and wheels. Non-cuboid shapes retain their measured geometry without cuboid fittings. The envelope overlay shows the encoded transport bounds. Use the SVG or print control for actual labels.
-
-## Try it offline
-
-Use Python 3.10 or later. The binary codec uses only the standard library and local files. Run from the repository root.
+Start with the [optical mapping](optical/README.md#discovering-the-format-from-pixels) to extract the two data streams. Both begin with ASCII `CASEQR`. Use the [binary specification](SPEC.md) to interpret them. To try the decoding step without a camera, run this Python example from the repository root.
 
 ```python
-from uuid import uuid4
-from caseqr import Body, encode_pair, decode_pair
+import json
+from pathlib import Path
+from caseqr import decode_pair
 
-coarse, fine = encode_pair(
-    uuid=str(uuid4()), name="MAC AURA", department="lighting",
-    object_type="trunk", construction="trunk", body=Body("cuboid"),
-    axes=["600 mm", "400 mm", "500 mm"], openings=[(5, 2)],
-)
-assert decode_pair(coarse, fine)["name"] == "MAC AURA"
+tag = json.loads(Path("vectors.json").read_text())["labels"]["trunk"]
+case = decode_pair(bytes.fromhex(tag["coarse"]), bytes.fromhex(tag["fine"]))
+print(case["name"], case["department"], *case["axes"])
+# MAC AURA lighting 600 mm 400 mm 500 mm
 ```
 
-Generate a UUID once per object. Keep it when reprinting. Run `python3 -B -m unittest` to check the codec against the published fixtures. An independent Node.js check of framing, names, UUIDs, CRCs and the printed hex examples is available with `node check_vectors.mjs`. Run `python3 vectors.py` only when intentionally regenerating vectors. The optional [optical lab](optical/README.md) has separate dependencies.
-
-## Optical prototype
-
-The first coarse-layer milestone is a complete identity read at **5 metres from a 200 mm marker**. **10 metres** is the stretch target. See the [camera requirements and simulation](optical/README.md#iphone-distance-targets) and [200 mm test target](optical/finder-200mm.svg). Both targets await physical validation.
-
-[Read the two-distance experiment](optical/README.md) or inspect the [synthetic test marker](optical/sample.png). The optical layout is experimental.
-
-## Offline operation
-
-Label generation, scanning and interpretation MUST work without a network, registration, a shared database or prior knowledge of the individual case. A close scan must recover the UUID, physical definition and any supplied sorting fields. Report missing values as unknown. An offline reader can identify referenced UUIDs but cannot locate unseen objects.
-
-## Agreed design
-
-- Each physical case has a UUID. Tagging a removable wheelboard is optional. A tagged wheelboard has its own UUID.
-- Every copy of an object's identity label carries the same UUID and physical description. A scanner can recover the dimensions without a lookup. Weight, contents and trip assignments stay outside the code.
-- Record external width, depth and height in exact metric or imperial units, including permanently attached wheels. The draft describes removable supports separately.
-- Describe geometry, construction and openings independently. A rack or trunk can have multiple openings. Record the face and mechanism of each opening.
-- Describe wheels individually, including mounting position, diameter, width, fixed or swivel type and whether a brake is fitted. A fitted brake does not imply it is engaged.
-- Every case has a designated front. A universal FRONT marker is required. REAR, LEFT, RIGHT, TOP and BOTTOM are optional universal markers. None contains a case UUID.
-- Rental companies choose sticker size, material and print quality. Identity labels can go on any face in any rotation.
-
-See [department and name rules](SPEC.md#rental-sorting), [physical measurements](SPEC.md#measurement-convention), [orientation codes](SPEC.md#universal-orientation-markers), [industry research](research.md) and [MVR/GDTF mapping](mvr-gdtf.md).
-
-## Human-readable identity label
-
-Every identity label, including accessory labels and reprints, MUST display exactly two legible asset fields outside the optical marker and its clear margin. Universal orientation markers are exempt.
-
-1. **Equipment name** exactly as encoded, including spaces and punctuation.
-2. **Home department** in words using EventColoring conventions. Apply the selected department colour where defined. For code 15 print the actual custom department name. For code 0 print `UNSPECIFIED`.
-
-The generator prints **GITHUB: CASEQRV1** centered below the square’s clear margin and above the department band. This fixed format identifier adds no payload bytes. The compact identity label leaves one fine module of white around the perimeter (about 0.88 mm at 100 mm width). At 113 mm width the complete label is 150 mm tall. Check print alignment and scanning on the intended case surface. Orientation QR margins are unchanged.
-
-To read a marker offline, see the [optical mapping](optical/README.md#mapping), then the [binary specification](SPEC.md). The [blind recognition test](CONTRIBUTING.md#blind-recognition-test) uses only the square and its clear margin.
-
-The UUID stays inside the optical marker. Do not print a full or shortened UUID. Generate both text fields from the encoded data and verify them before printing.
-
-Example using the standard yellow Lighting accent:
-
-```text
-MAC AURA
-LIGHTING
-```
-
-## Wheelboard pairing
-
-A case can declare a matching wheelboard without giving its UUID. A tagged wheelboard can list multiple case UUIDs. Either side can reference the other independently. Adding a tagged board does not require reprinting the case label.
-
-Check each pairing separately. Warnings are advisory and never block printing or scanning.
-
-| Evidence | Guidance |
+| Location | What you’ll find |
 | --- | --- |
-| Case declares a board without a UUID | Recommend tagging the board and updating both labels to reference each other. |
-| Both records available, only one references the other | Recommend adding the missing reference. |
-| Both records reference each other | No pairing warning. |
-| Only one record available, with a UUID reference | Report the reverse reference as unverified. |
+| [SPEC.md](SPEC.md) and [vectors.json](vectors.json) | V1 byte layout and reproducible examples |
+| [caseqr/](caseqr/) | Python codec, measurement rules and offline dictionaries |
+| [app/](app/) | Local generator, showroom, 3D preview and browser checks |
+| [optical/](optical/) | Experimental reader, print targets and simulations |
+| [tests/](tests/) and [tools/](tools/) | Codec tests, independent JavaScript checks and fixture generators |
+| [docs/](docs/) | [Field research](docs/research.md), [capacity study](docs/capacity.md) and [MVR/GDTF mapping](docs/mvr-gdtf.md) |
 
-A scanner reading only the case cannot discover references stored exclusively on a board. A reference does not establish current attachment.
+## Toward a vendor-neutral industry standard
 
-## Compatibility groups
+Our goal is for a case labelled by one supplier to work with another supplier’s software and a third company’s robot. We invite rental software developers, case manufacturers and robotics teams to implement the [v1 draft](SPEC.md) independently and compare results against the [same test vectors](vectors.json). A crew should be able to switch inventory systems without relabelling its fleet.
 
-Cases and interchangeable wheelboards can share a compatibility group UUID in their identity QRs. Anyone can generate the group UUID offline. It is separate from each object's individual UUID.
+## Help test CaseQR
 
-For example, 50 cases and 20 interchangeable boards can carry the same group UUID without listing every compatible object. A scanner can match a case and a board by comparing their group UUIDs offline. A group match identifies a compatible board, without assigning a particular board to a case or indicating current attachment.
+**Rental crews** can try a temporary label on a real case and report which details make returns or load-out easier. **Camera teams** can share both successful and failed reads. **Developers** can compare an independent decoder with the [published vectors](vectors.json).
 
-Each object may belong to **at most one compatibility group**. Direct references to individual UUIDs do not count as group memberships.
+[Report a field test](https://github.com/kinglevel/tour-caseQR/issues/new?template=field-test.md) with the printed width, distance, camera, lens, angle, lighting and what was recovered. Use demonstration labels when sharing photos. A detected square, a recovered ID and a verified full record are three different results.
 
-## Scan and reprint
-
-1. Scan the case symbol at close range and save its UUID, equipment name, home department (including any custom key) and optional group UUID locally for later use.
-2. Scan the existing lid or wheelboard symbol at close range. For a first label, generate a new accessory UUID and enter its physical description.
-3. Suggest an editable name for a new accessory using the [accessory naming rules](#accessory-naming). Preserve existing names on reprints.
-4. For a new accessory, preselect the case’s home department, including any custom key. Show the selection and allow the operator to change it before printing. If the case is `UNSPECIFIED`, require an explicit selection. When pairing or reprinting an existing accessory, keep its recorded department unless the operator changes it.
-5. If the case has a compatibility group and the accessory has none, preselect the case group. Show the operator which group will be inherited and offer an opt-out before printing.
-6. Add a reference to the case UUID. Preserve the accessory UUID, physical description and existing references. If the accessory already belongs to a different group, flag the mismatch and leave its membership unchanged.
-7. Check the printed name and department against the encoded values. Print the updated accessory label and replace any outdated copies on that accessory. The case label can stay in place. If the saved case record lacks a return reference, recommend updating it too.
-
-## Accessory naming
-
-Append a space and a suffix to the parent name. Show the suggestion before printing and allow the operator to edit it.
-
-| Parent | Accessory | Suggested name |
-| --- | --- | --- |
-| `MAC AURA` | Wheelboard | `MAC AURA WB` |
-| `AMP RACK` | Front lid | `AMP RACK FRONT` |
-| `AMP RACK` | Rear lid | `AMP RACK REAR` |
-| `LED PANEL` | Dolly | `LED PANEL DOLLY` |
-
-Use [EventNaming](https://github.com/kinglevel/tour-EventNaming) draft 0.3.0 for editable suggestions. Try the compact suffix before shortening whole words. Drop a leading manufacturer only if explicitly supplied by the operator. Require manual input if the result still exceeds 16 characters. Never truncate or change the original case name.
-
-Equipment names can express metric or imperial quantities. In measurement tokens, `10M` means ten metres, `10MI` ten miles, `10FT` ten feet and `10IN` ten inches. These are display tokens only. Geometry carries one shared unit flag. Never derive geometry from the equipment name.
-
-The local [dictionary](eventnaming/naming.json) and validator work offline. Run these examples from the CaseQR directory.
-
-```sh
-python3 eventnaming/eventnaming.py "MAC AURA XIP" --accessory front
-python3 eventnaming/eventnaming.py "Power Distribution" --measure 125 ampere
-python3 capacity.py
-```
-
-Maintainers with all three sibling clones can run `python3 check_references.py` to compare the bundled naming files and department palettes with EventNaming and EventColoring. Review any differences before updating snapshots.
-
+Before proposing changes, read [CONTRIBUTING.md](CONTRIBUTING.md). The showroom must agree with the specification. Run `npm run test:all` with Chrome installed.

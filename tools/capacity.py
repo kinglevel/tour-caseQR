@@ -1,11 +1,11 @@
 """Illustrative CaseQR payload and optical budgets. No encoder is implied."""
 from math import floor
-from header import HEADER_SIZE
-from dimensions import encode_dimensions
-from wheels import encode_geometry
-from geometry import encode_case
-from openings import encode_openings
-from eventnaming.eventnaming import LIMIT, validate
+from caseqr.header import HEADER_SIZE
+from caseqr.dimensions import encode_dimensions
+from caseqr.wheels import encode_geometry
+from caseqr.geometry import encode_case
+from caseqr.openings import encode_openings
+from caseqr.eventnaming.eventnaming import LIMIT, validate
 
 from caseqr import department_code
 

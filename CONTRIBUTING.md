@@ -32,3 +32,21 @@ Give only the PNG to a fresh agent without conversation or project context. Allo
 > Identify this image. Recover any readable data and explain your evidence.
 
 Score the stages separately. Record whether the agent discovers the two layers, extracts ASCII CASEQR with a reproducible bit mapping, and recovers any correct asset fields. Check against the generator. A guessed format name or a project name leaked by the workspace is insufficient. The repository URL is not encoded. Repeat with a printed photograph for field evaluation. A clean render does not measure recognition at distance. Keep the agent trial separate from deterministic CI so generation stays offline.
+
+## Where changes belong
+
+Keep the public binary contract in `SPEC.md` and the interoperability fixtures in `vectors.json`. The codec and its bundled dictionaries live in `caseqr/`. Add binary regression tests in `tests/`. Keep experiments in `optical/` and operator guidance in `docs/operator-guide.md`. The showroom and its browser checks live together in `app/`.
+
+Run maintenance commands from the repository root.
+
+| Command | Purpose |
+| --- | --- |
+| `python3 -B -m unittest` | Run codec tests without the app |
+| `node tests/check_vectors.mjs` | Check published bytes independently |
+| `python3 -m tools.capacity` | Reproduce capacity estimates |
+| `python3 -m tools.orientation` | Print all six orientation examples |
+| `python3 -m tools.check_references` | Compare bundled files with sibling EventNaming and EventColoring clones |
+| `python3 -m tools.vectors` | Intentionally regenerate fixtures after a reviewed contract change |
+| `node tools/screenshots.mjs` | Refresh README images from the running local showroom using Chrome |
+
+For a field report, use the [trial template](.github/ISSUE_TEMPLATE/field-test.md). Report failed attempts as well as successful reads.

@@ -7,7 +7,7 @@ from xml.etree import ElementTree
 from labels import (handle, render, templates, orientation, Face, VECTORS, COLOURS, ROOT,
                     cv, np, read, locate, K)
 from caseqr import decode_pair
-from orientation import encode_orientation
+from caseqr.orientation import encode_orientation
 
 
 def raster(svg):

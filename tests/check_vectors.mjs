@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
-const load = name => readFileSync(new URL(name, import.meta.url), 'utf8');
+const load = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 const spec = load('SPEC.md');
 const {labels, orientation} = JSON.parse(load('vectors.json'));
 const alphabet = spec.split('```text\n')[1].split('\n')[0];

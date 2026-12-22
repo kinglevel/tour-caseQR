@@ -2,12 +2,12 @@
 from uuid import UUID
 from zlib import crc32
 
-from dimensions import decode_dimensions, geometry_scale, encode_length, decode_length, external_mm, MM
-from eventnaming.eventnaming import ALPHABET, validate
-from geometry import Body, encode_case, decode_body
-from header import PayloadType, encode_layer, decode_layer
-from openings import encode_openings, decode_openings
-from wheels import decode_wheels
+from caseqr.dimensions import decode_dimensions, geometry_scale, encode_length, decode_length, external_mm, MM
+from caseqr.eventnaming.eventnaming import ALPHABET, validate
+from caseqr.geometry import Body, encode_case, decode_body
+from caseqr.header import PayloadType, encode_layer, decode_layer
+from caseqr.openings import encode_openings, decode_openings
+from caseqr.wheels import decode_wheels
 
 DEPARTMENTS = "UNSPECIFIED lighting audio video rigging power staging sfx scenic site backline broadcast automation wardrobe catering".split()
 OBJECTS = "unspecified roadcase rack trunk drawer wheelboard dolly lid pallet cart softbag".split()

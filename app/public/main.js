@@ -904,7 +904,7 @@ async function route() {
         (await (await fetch("/spec")).json()).html +
         "</article>";
       for (const a of app.querySelectorAll("a[href]")) {
-        if (a.getAttribute("href") === "README.md") a.href = "#generator";
+        if (a.getAttribute("href") === "docs/operator-guide.md") a.href = "#generator";
         else if (a.getAttribute("href") === "vectors.json")
           a.href = "/vectors.json";
         else if (!a.href.startsWith("https://")) a.replaceWith(a.textContent);
