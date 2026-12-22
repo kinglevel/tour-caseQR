@@ -1,0 +1,12 @@
+{
+  "departmentSets": [
+    { "id": "standard", "default": true, "colours": {
+      "lighting": "#F2C200", "audio": "#1E6FD9", "video": "#1FA35B", "rigging": "#D92D2D",
+      "power": "#F07C00", "staging": "#7A4FD6", "sfx": "#D63CA0" } },
+    { "id": "creative-technology", "colours": {
+      "rigging": "#E53125", "lighting": "#FFFF60", "audio": "#BF27F7", "video": "#7CFFFF",
+      "power": "#306FB9" },
+      "extraCodes": { "#50": { "name": "IT", "hex": "#50AD5A" }, "#80": { "name": "Misc.", "hex": "#BFBFBF" },
+                      "#100": { "name": "Broadcast", "hex": "#F09FC9" } } }
+  ]
+}

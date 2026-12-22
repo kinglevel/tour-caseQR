@@ -1,0 +1,27 @@
+import { python, setup, run } from "./setup.mjs";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+
+setup();
+for (const file of [
+  "app/public/main.js",
+  "app/public/viewer.js",
+  "app/server.mjs",
+  "app/browser.mjs",
+  "app/discovery.mjs",
+  "app/gate.mjs",
+])
+  run(process.execPath, ["--check", file]);
+const digest = createHash("sha256")
+  .update(readFileSync("SPEC.md"))
+  .digest("hex");
+if (digest !== readFileSync("app/spec.sha256", "utf8").trim())
+  throw Error(
+    "SPEC.md changed. Review the codec, fixtures and showroom before updating app/spec.sha256. See CONTRIBUTING.md.",
+  );
+run(python, ["-B", "-m", "unittest"]);
+run(process.execPath, ["check_vectors.mjs"]);
+run(python, ["-B", "optical/check.py"]);
+run(python, ["-B", "app/check_labels.py"]);
+run(process.execPath, ["app/check-model.mjs"]);
+console.log("CaseQR v1 conformance checks passed.");

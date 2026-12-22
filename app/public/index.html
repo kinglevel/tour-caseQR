@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CaseQR · Tag generator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/icons.js"></script>
+    <script defer src="/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#generator" aria-label="CaseQR home">
+          <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#17191b" />
+            <path fill="#fff" d="M6 6h10v10H6zm14 0h10v10H20zM6 20h10v10H6z" />
+            <path fill="#17191b" d="M9 9h4v4H9zm14 0h4v4h-4zM9 23h4v4H9z" />
+            <path fill="#ffca16" d="M20 20h6v5h4v5h-6v-5h-4z" /></svg
+          >CaseQR</a
+        >
+        <nav>
+          <a href="#generator"
+            ><i data-lucide="sliders-horizontal"></i>Generator</a
+          ><a href="#showroom"><i data-lucide="layout-grid"></i>Showroom</a
+          ><a href="#orientation"><i data-lucide="scan-line"></i>Orientation</a
+          ><a href="#spec"><i data-lucide="book-open"></i>Specification</a>
+        </nav>
+        <button id="health">
+          <span class="dot"></span><span id="state">Checking…</span>
+        </button>
+      </div>
+    </header>
+    <main class="wrap" id="app">
+      <div class="loading">Checking the v1 specification…</div>
+    </main>
+    <dialog id="modal"><div id="content"></div></dialog>
+    <div id="toast" role="status"></div>
+    <div id="print"></div>
+  </body>
+</html>

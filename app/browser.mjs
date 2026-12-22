@@ -1,0 +1,161 @@
+import { discoveryImage } from "./discovery.mjs";
+import { chromium } from "playwright-core";
+import { spawn } from "node:child_process";
+import { readFile } from "node:fs/promises";
+import { once } from "node:events";
+import assert from "node:assert/strict";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const server = spawn(process.execPath, ["app/server.mjs"], {
+  env: { ...process.env, PORT: "0" },
+  stdio: ["ignore", "pipe", "inherit"],
+});
+let browser;
+try {
+  const [message] = await once(server.stdout, "data");
+  const url = message.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0];
+  for (let i = 0; i < 120; i++) {
+    const { state } = await (await fetch(url + "/status")).json();
+    assert.notEqual(state, "failed");
+    if (state === "passed") break;
+    await sleep(500);
+  }
+  browser = await chromium.launch({ channel: "chrome" });
+  const page = await browser.newPage({
+    viewport: { width: 1366, height: 900 },
+  });
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.setDefaultTimeout(12000);
+  const ready = () => page.waitForSelector("#download:enabled");
+  await page.goto(url);
+  await ready();
+  const uuid = await page.inputValue("#uuid");
+  await page.fill("#name", "Test 125A");
+  await page.selectOption("#department", "power");
+  await ready();
+  const pending = page.waitForEvent("download");
+  await page.click("#download");
+  const svg = await readFile(await (await pending).path(), "utf8");
+  await discoveryImage(browser, svg, uuid, process.argv.includes("--blind"));
+  assert(
+    svg.includes("TEST 125A") &&
+      svg.includes("POWER &amp; DATA") &&
+      !svg.includes(uuid),
+  );
+  await page.click("#imperial");
+  await page.waitForFunction(
+    () => document.querySelector("#dim0").value === "3000/127",
+  );
+  await ready();
+  await page.click("#metric");
+  await page.waitForFunction(
+    () => document.querySelector("#dim0").value === "600",
+  );
+  await ready();
+  await page.fill("#name", "ABCDEFGHIJKLMNOPQ");
+  await page.waitForSelector("#error:not(:empty)");
+  assert(await page.isDisabled("#download"));
+  await page.fill("#name", "TEST");
+  await ready();
+  await page.waitForSelector(".preview .label img");
+  await page.waitForSelector('.preview canvas[data-type="trunk"]');
+  await page.selectOption("#kind", "rack");
+  await page.waitForSelector('.preview canvas[data-type="rack"]');
+  await page.click('[data-width="200"]');
+  await ready();
+  assert.equal(await page.inputValue("#width-slider"), "200");
+  await page.locator("#width-slider").press("ArrowLeft");
+  await ready();
+  assert.equal(await page.inputValue("#mm"), "199");
+  await page.fill("#mm", "100");
+  await ready();
+  assert.equal(await page.inputValue("#width-slider"), "100");
+  const model = ".preview .model canvas";
+  await page.waitForSelector(model + '[data-label="loaded"]');
+  const pose = () => page.getAttribute(model, "data-pose");
+  const initial = await pose();
+  await page.locator(model).press("ArrowRight");
+  assert.notEqual(await pose(), initial);
+  await page.click("[data-tool=in]");
+  await page.click("[data-tool=bounds]");
+  assert.equal(
+    await page.getAttribute("[data-tool=bounds]", "aria-pressed"),
+    "true",
+  );
+  await page.click("[data-tool=reset]");
+  assert.equal(await pose(), initial);
+  await page.locator(model).press("ArrowLeft");
+  const rotated = await pose();
+  await page.click('[data-size="0"]');
+  await page.waitForSelector('[data-size="0"][aria-pressed=true]');
+  const mount = (row, axis) =>
+    page.locator(".wheel").nth(row).locator("input").nth(axis).inputValue();
+  assert.equal(await mount(3, 2), "750 mm");
+  assert.equal(await mount(3, 3), "560 mm");
+  assert.equal(await page.inputValue("#dim2"), "500");
+  await page.fill("#dim0", "1200");
+  await ready();
+  assert.equal(await mount(3, 2), "1150 mm");
+  assert.equal(await mount(3, 3), "560 mm");
+  assert((await page.textContent(".model-meta")).includes("1200"));
+  await page.fill("#dim0", "620");
+  await ready();
+  await page.waitForSelector(model + '[data-label="loaded"]');
+  assert.equal(await pose(), rotated);
+  assert((await page.textContent(".model-meta")).includes("620"));
+  await page.click("#expand");
+  await page.waitForSelector("dialog canvas");
+  await page.click("#close");
+  await page.click("#inspect");
+  assert((await page.textContent("dialog")).includes("160 bytes"));
+  await page.click("#close");
+  await page.click('a[href="#showroom"]');
+  await page.waitForSelector(".gallery article");
+  assert.equal(await page.locator(".gallery article").count(), 12);
+  await page.click('[data-model="8"]');
+  await page.waitForSelector("dialog canvas");
+  assert.equal(await page.textContent("dialog .model-note"), "Envelope only");
+
+  await page.waitForSelector("dialog img");
+  await page.click("#close");
+  await page.fill("#search", "led panels");
+  assert.equal(await page.locator(".gallery article").count(), 1);
+  await page.click("[data-use]");
+  await ready();
+  assert.equal(await page.inputValue("#name"), "LED PANELS");
+  assert.notEqual(await page.inputValue("#uuid"), uuid);
+  await page.click("#new");
+  await page.click("#confirm");
+  await page.fill("#name", "small case");
+  await page.selectOption("#department", "audio");
+  for (const id of ["#dim0", "#dim1", "#dim2"]) await page.fill(id, "450");
+  await ready();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForSelector(model);
+  await page.waitForSelector(".preview .label img");
+  for (const [path, key] of [
+    ["generator", "#download"],
+    ["orientation", ".gallery article"],
+    ["spec", ".doc h1"],
+    ["showroom", ".gallery article"],
+  ]) {
+    await page.click('nav a[href="#' + path + '"]');
+    await page.waitForSelector(key);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      path + " overflows",
+    );
+    if (path === "orientation")
+      assert.equal(await page.locator("article").count(), 6);
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    "Chrome passed 3D interaction, generation, validation, SVG, units, templates, orientation, specification and mobile checks.",
+  );
+} finally {
+  await browser?.close();
+  server.kill();
+}
