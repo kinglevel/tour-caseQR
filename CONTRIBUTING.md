@@ -23,6 +23,12 @@ While serving, code, templates, the spec, vectors and app assets trigger a fresh
 4. Only after review, update the exact SHA-256 digest of SPEC.md with `python3 -c "import hashlib,pathlib;print(hashlib.sha256(pathlib.Path('SPEC.md').read_bytes()).hexdigest())" > app/spec.sha256`. Commit the reviewed digest alongside the changes. A digest alone does not demonstrate conformance.
 5. Run `npm run test:all` and resolve failures before merging. Never weaken a test to make the gate pass.
 
+## Scanner and optical experiments
+
+The browser and `npm run decode` share `app/decode.py`. Keep uploaded images out of caches and logs. Preserve the difference between complete, coarse-only and orientation data. The browser test uses a simulated camera and a fresh exported SVG. Physical verification follows the [print protocol](docs/print-trials.md).
+
+Run `.venv/bin/python -B optical/warehouse.py --scanner` to compare scanning with the single-read baseline. Keep whitening and finder experiments in the [layout study](optical/layout-study.md). No experimental layout may silently replace the printed carrier.
+
 ## Blind recognition test
 
 Run `npm run test:ui -- --blind` to save a neutral PNG in a fresh temporary directory. Chrome crops the exported identity label down to the square and its clear margin. Every UI run checks the crop boundaries, reads both raw signatures before error correction and recovers the generated UUID with the offline optical reader.

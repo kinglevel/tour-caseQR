@@ -8,7 +8,7 @@ import { join } from "node:path";
 // Render the actual export, then crop off the two asset bands. No SVG metadata
 // or filenames from the generator should reach the observer.
 export async function discoveryImage(browser, svg, uuid, save = false) {
-  const page = await browser.newPage({ viewport: { width: 452, height: 628 } });
+  const page = await browser.newPage({ viewport: { width: 452, height: 644 } });
   try {
     await page.setContent(
       "<style>body{margin:0}svg{display:block;width:452px;height:auto}</style>" +

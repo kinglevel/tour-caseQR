@@ -8,6 +8,7 @@
   },
   "scripts": {
     "app": "node app/server.mjs",
+    "decode": "node app/decode.mjs",
     "test": "node app/test.mjs",
     "test:ui": "node app/browser.mjs",
     "setup": "node app/setup.mjs",

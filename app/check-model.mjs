@@ -67,7 +67,7 @@ assert.deepEqual(
   [50, 40, 0],
 );
 assert.equal(sticker.geometry.parameters.width, 100);
-assert.equal(sticker.geometry.parameters.height, (100 * 157) / 113);
+assert.equal(sticker.geometry.parameters.height, (100 * 161) / 113);
 assert(!buildModel({ ...base, shape: "cuboid", labelWidth: 1000 }).sticker);
 console.log(
   "3D checks passed for all primitives, axes, wheel placement and label scale.",

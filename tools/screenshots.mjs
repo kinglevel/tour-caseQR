@@ -19,6 +19,11 @@ try {
   const tags = await page
     .locator(".gallery article .stage img")
     .evaluateAll((images) => images.slice(0, 3).map((img) => img.src));
+  await page.click('a[href="#scanner"]');
+  await page.click("#try-scan");
+  await page.waitForSelector(".edit-scan");
+  await page.evaluate(() => document.fonts.ready);
+  const scanner = await page.locator("main").screenshot();
   const strip = await browser.newPage({
     viewport: { width: 1200, height: 514 },
   });
@@ -29,6 +34,7 @@ try {
   const examples = await strip.screenshot();
   for (const [name, bytes] of [
     ["trunk", preview],
+    ["scanner", scanner],
     ["departments", examples],
   ])
     await writeFile(

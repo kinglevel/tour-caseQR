@@ -20,6 +20,27 @@ Open [the local app](http://127.0.0.1:4173). The first run creates a Python virt
 
 **Repository rule:** the showroom must agree with the specification. Generation is blocked until local conformance checks pass. See [testing and specification review](../CONTRIBUTING.md) and run `npm run test:all` with Chrome before merging changes.
 
+## Scan a label
+
+Open [Scanner](http://127.0.0.1:4173/#scanner) after running `npm run app`. Choose an image or drop it on the preview. The browser accepts PNG, JPEG, WebP and exported SVG labels. An SVG is rendered as pixels before decoding. **Use camera** requests video only. Focus and choose **Capture and read**. The browser sends the still to the loopback server and stops the camera. Use **Clear** to discard results. Images are processed in memory.
+
+- **Both layers** means the reader recovered a matching, validated pair. Expand the data to inspect physical details and raw hex, or download JSON. **Open in generator** replaces the current draft after confirmation and preserves the scanned UUID for the same object. Check the actual measurements and select the print width before printing. Demonstration IDs open as fresh templates.
+- **Identity only** means the fine record is unavailable. Try a sharper crop or move closer. No missing geometry is inferred.
+- **Orientation** names a universal face. It does not identify a case.
+- The scanner lists distinct records, so repeated copies of one sticker do not count as separate assets. It cannot guarantee that every visible object has been found. Scan individual cases again if a result is missing.
+
+### Command line and local API
+
+After `npm ci`, run `npm run decode -- photo.jpg` or `npm run --silent decode -- photo.jpg --json`. The command sets up the local Python dependencies on first use. Supply `-` for standard input. JSON output contains a `results` array with status `complete`, `coarse` or `orientation`. An unreadable image returns an error and a nonzero exit code.
+
+The loopback server also accepts raw PNG, JPEG or WebP bytes with the matching image content type. The raster limit is 16 MiB, 25 megapixels and 16,384 pixels per side. Larger accepted images are resized to at most 2,800 pixels on the long side for processing. The server does not accept a path or remote URL.
+
+```sh
+curl -H 'Content-Type: image/png' --data-binary @examples/trunk.png http://127.0.0.1:4173/decode
+```
+
+Treat decoded records as untrusted claims. See [security guidance](../SECURITY.md) and the [print trial protocol](print-trials.md).
+
 ### Interactive 3D preview
 
 The generator and expanded identity previews show the 3D model alongside the label. Choose a marker width preset (50, 75, 100, 150, 200 or 300 mm), drag the slider or enter a whole number from 1 to 5000 mm. Drag to orbit, use the wheel or zoom buttons, toggle the yellow envelope, and reset with the circular arrow. With the canvas focused, use arrow keys, +, − and Home. The preview needs WebGL 2 and runs offline.
@@ -73,7 +94,7 @@ Every identity label, including accessory labels and reprints, MUST display exac
 1. **Equipment name** exactly as encoded, including spaces and punctuation.
 2. **Home department** in words using EventColoring conventions. Apply the selected department colour where defined. For code 15 print the actual custom department name. For code 0 print `UNSPECIFIED`.
 
-The generator prints **CASEQR V1** followed by `github.com/kinglevel/tour-caseQR` on a second line, centered below the square’s clear margin and above the department band. This fixed format identifier adds no payload bytes. The compact identity label leaves one fine module of white around the perimeter (about 0.88 mm at 100 mm width). At 113 mm width the complete label is 157 mm tall. Check print alignment and scanning on the intended case surface. Orientation QR margins are unchanged.
+The generator prints **CASEQR V1** followed by `github.com/kinglevel/tour-caseQR` on a second line, centered below the square’s clear margin and above the department band. This fixed format identifier adds no payload bytes. The compact identity label leaves one fine module of white around the perimeter (about 0.88 mm at 100 mm width). At 113 mm width the complete label is 161 mm tall. Check print alignment and scanning on the intended case surface. Orientation QR margins are unchanged.
 
 To read a marker offline, see the [optical mapping](../optical/README.md#mapping), then the [binary specification](../SPEC.md). The [blind recognition test](../CONTRIBUTING.md#blind-recognition-test) uses only the square and its clear margin.
 

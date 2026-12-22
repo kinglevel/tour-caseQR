@@ -33,6 +33,12 @@ No incorrect frames were accepted in this run. All scenes contain at least one r
 - **Exact coarse** requires all 40 bytes to match a marker in the scene. **Both** requires the 160 fine bytes from the same marker as well. A valid coarse read can survive when the corner dots are too blurred to resolve.
 - **Wrong accepted** counts scenes returning an unexpected coarse frame or mismatched pair. No result is a miss. In multi-case scenes the three targets share a single reader call. The other two cases count as missed even when all three contours are found.
 
+## Application scanner comparison
+
+The [local scanner](../docs/operator-guide.md#scan-a-label) uses the same payload decoder with nested contour search, a second illumination-normalized pass and deduplication across detections. Run `.venv/bin/python -B optical/warehouse.py --scanner` after showroom setup to [compare both readers](scanner.csv) on the same synthetic targets. The original columns above remain the single-read baseline.
+
+The application scanner recovered 330/330 identities and 304/330 complete pairs with zero incorrect records observed. It recovered all 90 cases in the three-marker scenes and all 60 on shadowed or dark backgrounds without being given known crops. Full reads remained limited at low resolution (5/30) and behind an obstruction (29/30). These are results on the development scenarios, not independent camera validation.
+
 ## Separate detection failures from decoding failures
 
 Run `.venv/bin/python -B optical/warehouse.py --diagnose-crops` to append a diagnostic column. This second pass uses the **known target positions** to cut out one marker at a time with two pixels of padding. It measures the information available after ideal localization. It does not contribute to any of the scores above.

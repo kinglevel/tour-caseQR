@@ -681,7 +681,7 @@ function generator() {
         String(Number(button.dataset.width) === size),
       );
     $("#height").innerText =
-      "Full label " + size + " × " + ((size * 157) / 113).toFixed(1) + " mm";
+      "Full label " + size + " × " + ((size * 161) / 113).toFixed(1) + " mm";
     const wheels = [...$("#wheel-list").children].map((el) => {
       const [d, w, x, y, z, swivel, brake] = el.querySelectorAll("input");
       return [
@@ -881,7 +881,11 @@ function galleryPage(isFace) {
   }
   fill();
 }
+let stopScanner;
+window.addEventListener("pagehide", () => stopScanner?.());
 async function route() {
+  stopScanner?.();
+  stopScanner = null;
   closeViewer(app);
   const rev = ++generation;
   job++;
@@ -889,7 +893,7 @@ async function route() {
   modal.close();
   app.oninput = null;
   const hash = location.hash.slice(1);
-  page = ["showroom", "orientation", "spec"].includes(hash)
+  page = ["scanner", "showroom", "orientation", "spec"].includes(hash)
     ? hash
     : "generator";
   for (const a of document.querySelectorAll("nav a"))
@@ -904,7 +908,8 @@ async function route() {
         (await (await fetch("/spec")).json()).html +
         "</article>";
       for (const a of app.querySelectorAll("a[href]")) {
-        if (a.getAttribute("href") === "docs/operator-guide.md") a.href = "#generator";
+        if (a.getAttribute("href") === "docs/operator-guide.md")
+          a.href = "#generator";
         else if (a.getAttribute("href") === "vectors.json")
           a.href = "/vectors.json";
         else if (!a.href.startsWith("https://")) a.replaceWith(a.textContent);
@@ -920,7 +925,30 @@ async function route() {
     if (!catalog) catalog = await request("catalog");
     if (rev !== generation) return;
     if (!draft) newDraft(catalog.examples[0]);
-    if (page === "generator") generator();
+    if (page === "scanner") {
+      const { mountScanner } = await import("/scanner.js");
+      if (rev !== generation) return;
+      stopScanner = mountScanner({
+        app,
+        intro,
+        button,
+        icon,
+        icons,
+        esc,
+        nice,
+        save,
+        catalog,
+        openRecord(data, example) {
+          if (example) newDraft(data);
+          else {
+            draft = structuredClone(data);
+            mountAxes = draft.axes;
+            current = null;
+          }
+          location.hash = "generator";
+        },
+      });
+    } else if (page === "generator") generator();
     else {
       app.innerHTML =
         '<div class="loading">Rendering and verifying tags…</div>';

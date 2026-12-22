@@ -1,6 +1,6 @@
 import { discoveryImage } from "./discovery.mjs";
 import { chromium } from "playwright-core";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { once } from "node:events";
 import assert from "node:assert/strict";
@@ -20,6 +20,24 @@ try {
     if (state === "passed") break;
     await sleep(500);
   }
+  const cli = spawnSync(
+    process.execPath,
+    ["app/decode.mjs", "examples/trunk.png", "--json"],
+    { encoding: "utf8" },
+  );
+  assert.equal(cli.status, 0, cli.stderr);
+  const reference = JSON.parse(await readFile("vectors.json", "utf8")).labels
+    .trunk;
+  const [decoded] = JSON.parse(cli.stdout).results;
+  assert.equal(decoded.fine, reference.fine);
+  assert.equal(decoded.coarse, reference.coarse);
+  const invalid = spawnSync(
+    process.execPath,
+    ["app/decode.mjs", "-", "--json"],
+    { input: "not an image", encoding: "utf8" },
+  );
+  assert.equal(invalid.status, 1);
+  assert(JSON.parse(invalid.stdout).error);
   browser = await chromium.launch({ channel: "chrome" });
   const page = await browser.newPage({
     viewport: { width: 1366, height: 900 },
@@ -43,6 +61,18 @@ try {
       svg.includes("POWER &amp; DATA") &&
       !svg.includes(uuid),
   );
+  await page.click('a[href="#scanner"]');
+  await page.setInputFiles("#scan-file", {
+    name: "tag.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(svg),
+  });
+  await page.waitForSelector(".edit-scan");
+  assert((await page.textContent("#scan-results")).includes(uuid));
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.click(".edit-scan");
+  await ready();
+  assert.equal(await page.inputValue("#uuid"), uuid);
   await page.click("#imperial");
   await page.waitForFunction(
     () => document.querySelector("#dim0").value === "3000/127",
@@ -136,6 +166,7 @@ try {
   await page.waitForSelector(".preview .label img");
   for (const [path, key] of [
     ["generator", "#download"],
+    ["scanner", "#camera"],
     ["orientation", ".gallery article"],
     ["spec", ".doc h1"],
     ["showroom", ".gallery article"],
@@ -148,12 +179,56 @@ try {
       ),
       path + " overflows",
     );
+    if (path === "scanner") {
+      await page.click("#try-scan");
+      await page.waitForSelector(".edit-scan");
+      assert((await page.textContent("#scan-results")).includes("MAC AURA"));
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      await page.setInputFiles("#scan-file", {
+        name: "bad.png",
+        mimeType: "image/png",
+        buffer: Buffer.from("bad"),
+      });
+      await page.waitForSelector("#scan-status.danger");
+      assert.equal(await page.locator(".edit-scan").count(), 0);
+      await page.evaluate(() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 904;
+        canvas.height = 904;
+        const ctx = canvas.getContext("2d");
+        const img = new Image();
+        img.src = "/example.png";
+        return img.decode().then(() => {
+          ctx.drawImage(img, 0, 0);
+          navigator.mediaDevices.getUserMedia = async () => {
+            const stream = canvas.captureStream(10);
+            window.testTrack = stream.getVideoTracks()[0];
+            ctx.drawImage(img, 0, 0);
+            return stream;
+          };
+        });
+      });
+      await page.click("#camera");
+      await page.waitForSelector("#camera:has-text('Capture and read')");
+      await page.click("#camera");
+      await page.waitForSelector(".edit-scan");
+      assert.equal(
+        await page.evaluate(() => window.testTrack.readyState),
+        "ended",
+      );
+      await page.click("#clear-scan");
+      assert.equal(await page.locator(".edit-scan").count(), 0);
+    }
     if (path === "orientation")
       assert.equal(await page.locator("article").count(), 6);
   }
   assert.deepEqual(errors, []);
   console.log(
-    "Chrome passed 3D interaction, generation, validation, SVG, units, templates, orientation, specification and mobile checks.",
+    "CLI and Chrome passed scanning, camera simulation, 3D interaction, generation, validation, SVG, units, templates, orientation, specification and mobile checks.",
   );
 } finally {
   await browser?.close();

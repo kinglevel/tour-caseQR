@@ -7,6 +7,8 @@ import { python } from "./setup.mjs";
 const port = Number(process.env.PORT || 4173);
 const files = {
   "/": ["app/public/index.html", "text/html"],
+  "/example.png": ["examples/trunk.png", "image/png"],
+  "/scanner.js": ["app/public/scanner.js", "text/javascript"],
   "/style.css": ["app/public/style.css", "text/css"],
   "/main.js": ["app/public/main.js", "text/javascript"],
   "/icons.js": [
@@ -61,14 +63,15 @@ watch(".", { recursive: true }, (_, path) => {
   timer = setTimeout(verify, 300);
 });
 verify();
-function generate(body) {
+let activeScans = 0;
+function generate(body, scan = false) {
   return new Promise((resolve, reject) => {
     const child = execFile(
       python,
-      ["-B", "app/labels.py"],
+      scan ? ["-B", "app/decode.py", "-", "--json"] : ["-B", "app/labels.py"],
       { maxBuffer: 8000000, timeout: 30000 },
       (error, text) => {
-        if (error) return reject(error);
+        if (error && !(scan && error.code === 1 && text)) return reject(error);
         try {
           resolve(JSON.parse(text));
         } catch (e) {
@@ -77,7 +80,7 @@ function generate(body) {
       },
     );
     child.stdin.on("error", reject);
-    child.stdin.end(JSON.stringify(body));
+    child.stdin.end(scan ? body : JSON.stringify(body));
   });
 }
 const server = createServer(async (req, res) => {
@@ -103,6 +106,41 @@ const server = createServer(async (req, res) => {
       const [file, type] = files[path];
       res.setHeader("Content-Type", type);
       return res.end(readFileSync(file));
+    }
+    if (path === "/decode" && req.method === "POST") {
+      if (status.state !== "passed")
+        return json({ error: "Waiting for passing checks" }, 503);
+      if (
+        !["image/jpeg", "image/png", "image/webp"].includes(
+          req.headers["content-type"],
+        )
+      )
+        return json({ error: "Use PNG, JPEG or WebP." }, 415);
+      if (activeScans >= 2)
+        return json({ error: "Scanner busy. Try again shortly." }, 429);
+      const current = revision;
+      activeScans++;
+      try {
+        const chunks = [];
+        let size = 0;
+        for await (const part of req) {
+          size += part.length;
+          if (size > 16 * 1024 * 1024)
+            return json({ error: "Image exceeds 16 MiB." }, 413);
+          chunks.push(part);
+        }
+        const output = await generate(Buffer.concat(chunks), true);
+        if (current !== revision || status.state !== "passed")
+          return json({ error: "Source changed. Try again." }, 503);
+        return json(output, output.error ? 422 : 200);
+      } catch {
+        return json(
+          { error: "Scan could not finish. Try a smaller crop." },
+          422,
+        );
+      } finally {
+        activeScans--;
+      }
     }
     if (path === "/status") return json(status);
     if (path === "/spec")

@@ -524,7 +524,7 @@ export function buildModel(m) {
     }
     // A flat front placement is illustrative. Never shrink a too-large label.
     const lw = m.labelWidth,
-      lh = (lw * 157) / 113;
+      lh = (lw * 161) / 113;
     const width = m.shape === "trapezoid" && m.direction === "x" ? m.top : w;
     const hasFront =
       m.shape === "cuboid" ||

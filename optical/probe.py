@@ -65,11 +65,12 @@ def refine(src, contour):
     return np.float32(result)
 
 
-def candidates(image):
+def candidates(image, *, nested=False):
     # Locate an isolated dark perimeter without passing render coordinates to the reader.
     _, mask = cv.threshold(image, 0, 255, cv.THRESH_BINARY_INV | cv.THRESH_OTSU)
-    contours = cv.findContours(mask, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_NONE)[0]
-    for contour in sorted(contours, key=cv.contourArea, reverse=True)[:3]:
+    mode = cv.RETR_LIST if nested else cv.RETR_EXTERNAL
+    contours = cv.findContours(mask, mode, cv.CHAIN_APPROX_NONE)[0]
+    for contour in sorted(contours, key=cv.contourArea, reverse=True)[:24 if nested else 3]:
         if cv.contourArea(contour) < 400:
             continue
         hull = cv.convexHull(contour)
@@ -112,24 +113,34 @@ def sharpened_signs(rect, turn):
 
 def read(image, k, finder=None, retry=False):
     for rect in sample(image):
-        field = rect[36:-36,36:-36]
-        for turn in (finder(rect) if finder else range(4)):
-            tiles = np.rot90(field, turn).reshape(31,12,31,12).transpose(0,2,1,3).reshape(961,12,12)[:-1]
-            sign = tiles.mean((1,2)) > 127
+        result = read_rect(rect, k, finder, retry)
+        if result[0] is not None:
+            return result
+    return None, None
+
+
+def read_rect(rect, k, finder=None, retry=False, *, fine_mask=None):
+    """Read one rectified candidate. Only the optical lab supplies a mask."""
+    field = rect[36:-36,36:-36]
+    for turn in (finder(rect) if finder else range(4)):
+        tiles = np.rot90(field, turn).reshape(31,12,31,12).transpose(0,2,1,3).reshape(961,12,12)[:-1]
+        sign = tiles.mean((1,2)) > 127
+        identity = recover(sign, COARSE, 1)
+        if identity is None and retry:
+            sign = sharpened_signs(rect,turn)
             identity = recover(sign, COARSE, 1)
-            if identity is None and retry:
-                sign = sharpened_signs(rect,turn)
-                identity = recover(sign, COARSE, 1)
-            if identity is None:
-                continue
-            edge = 12//k
-            corners = np.stack([tiles[:,y:y+edge,x:x+edge].mean((1,2))
-                                for y in (0,12-edge) for x in (0,12-edge)], axis=1)
-            index = np.where(sign[:,None], -corners, corners).argmax(1)
-            detail = recover(np.column_stack((index//2,index%2)).ravel(), FINE, 65)
-            if detail and detail[7:23] != identity[7:23]:
-                detail = None
-            return identity, detail
+        if identity is None:
+            continue
+        edge = 12//k
+        corners = np.stack([tiles[:,y:y+edge,x:x+edge].mean((1,2))
+                            for y in (0,12-edge) for x in (0,12-edge)], axis=1)
+        index = np.where(sign[:,None], -corners, corners).argmax(1)
+        if fine_mask is not None:
+            index ^= fine_mask
+        detail = recover(np.column_stack((index//2,index%2)).ravel(), FINE, 65)
+        if detail and detail[7:23] != identity[7:23]:
+            detail = None
+        return identity, detail
     return None, None
 
 

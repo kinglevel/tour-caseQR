@@ -4,6 +4,8 @@
 
 **First print candidate: corner dots (pattern 3).** The goal is to preserve identity at low resolution. The quadrant variant recovers detail sooner. This is a feasibility study with simulated images. The [sample](sample.png) contains artificial test bytes and is unsuitable for asset tagging.
 
+See the [paired layout experiment](layout-study.md) and [print trial protocol](../docs/print-trials.md) for whitening, corner cues and fine-dot survival.
+
 ## Prior work
 
 [Chou and Wang](https://www.mdpi.com/1424-8220/24/10/3055) demonstrated two messages in the same footprint using equal QR versions. [Hierarchical ArUco research](https://ishikawa-vision.org/vision/aruco_array/index-e.html) explores coarse-to-fine localization. [AprilTag](https://github.com/AprilRobotics/apriltag) is a useful reference for finding square markers. This prototype uses a custom OpenCV detector. Ordinary QR and AprilTag readers cannot be assumed to recognize this format.
