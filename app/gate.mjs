@@ -46,6 +46,26 @@ try {
     throw Error("Timed out waiting for " + state);
   }
   await waitFor("passed");
+  const crossOrigin = await fetch(url + "/status", {
+    headers: { Origin: "https://example.invalid" },
+  });
+  assert.equal(crossOrigin.status, 403);
+  assert.equal((await fetch(url + "/main.js", { method: "POST" })).status, 405);
+  const post = (body) =>
+    fetch(url + "/api", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+  assert.equal((await post(" ".repeat(32769))).status, 413);
+  const convert = JSON.stringify({
+    action: "convert",
+    axes: ["10 mm", "20 mm", "30 mm"],
+    system: "metric",
+  });
+  const jobs = await Promise.all([post(convert), post(convert), post(convert)]);
+  assert.deepEqual(jobs.map((r) => r.status).sort(), [200, 200, 429]);
+  assert.equal((await post(convert)).status, 200);
   const spec = join(dst, "SPEC.md");
   const original = await readFile(spec, "utf8");
   await writeFile(spec, original + "\nUnreviewed change\n");

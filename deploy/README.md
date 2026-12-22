@@ -28,15 +28,15 @@ Pyodide runs the shared Python codec and optical reader in a worker. The build d
 
 1. Point the apex A record at the web host. Only publish AAAA with working IPv6. Allow inbound TCP 80 and 443 for redirects, certificate validation and HTTPS. Keep administrative access restricted. Test SSH key access in another connection before disabling password authentication.
 2. Install Caddy from the operating system packages. Use its unprivileged service account. Keep the certificate storage persistent. On a dedicated host, back up the existing configuration and validate [Caddyfile](Caddyfile) with `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile` before starting or reloading. Merge with existing sites on shared hosts.
-3. Transfer only the contents of the tested directory over verified SSH into a new release directory. Use a unique release name and keep the previous target. For example, with a private SSH alias and a deployment account that owns the release directory, run the following from the repository root on a Unix build machine.
-
-```sh
-set -eu
-release=$(date -u +%Y%m%dT%H%M%SZ)
-ssh "$SITE_HOST" "mkdir /srv/caseqr/releases/$release"
-COPYFILE_DISABLE=1 tar -C .site-dist -cf - . | ssh "$SITE_HOST" "tar -xf - -C /srv/caseqr/releases/$release"
-ssh "$SITE_HOST" "cd /srv/caseqr && ln -s releases/$release next && mv -Tf next current"
-```
+3. Set `SITE_HOST` to a private SSH alias for a verified administrator with noninteractive sudo. Create the root-owned `/srv/caseqr/releases` directory on first installation. Run `bash deploy/release.sh` from the repository root immediately after the tests pass. Use only a trusted build machine. The script transfers the build over SSH, ignores archive ownership, verifies SHA-256 digests, normalizes ownership and permissions and atomically replaces the symlink. Save the previous target printed by the script.
 
 4. Ensure Caddy has read and directory traversal permissions only on releases. Start Caddy on first install. Reload only for configuration changes. Verify the HTTP redirect, trusted HTTPS certificate, response headers, scanner example, SVG export and camera permission on a phone. Check that POST fails and that /.git/config, /api and /decode are unavailable.
 5. Roll back by repeating the symlink switch with the saved release name. Restore and validate the backed-up Caddyfile if necessary. Keep security updates current and monitor TLS renewal. Avoid collecting request bodies or case identifiers.
+
+## Host security and recovery
+
+- Keep a working provider console and protected SSH key backup. Use an individual administrator account with a verified public key. Treat any account with unrestricted noninteractive sudo as root-equivalent. Validate a fresh SSH connection and sudo before disabling direct root login, password authentication, interactive authentication and forwarding. Run `sshd -t` before reload. Keep a second connection open and schedule a timed configuration rollback until fresh access is confirmed.
+- On a dedicated server, default-deny unsolicited inbound and forwarded IPv4 and IPv6 traffic. Permit loopback, established and related packets, ICMP and ICMPv6, required DHCP, SSH, HTTP, HTTPS and UDP 443 for HTTP/3. Keep outbound certificate renewal, DNS, NTP and package updates working. Validate the nftables rules before activation. Review provider firewall policy separately.
+- For Debian's Caddy service with state under `/var/lib/caddy`, install [the service override](caddy-hardening.conf) in `/etc/systemd/system/caddy.service.d/hardening.conf`. Validate the service, run `systemctl daemon-reload` and restart Caddy. Check that the service can renew certificates and cannot write releases. HSTS covers the apex for one year. Maintain HTTPS during rollback.
+- After an access failure use the provider console to restore the previous SSH and firewall configuration. Validate before reload. For a bad release, verify the previous directory, create a temporary symlink in `/srv/caseqr` pointing to it, then use `mv -Tf temporary-link current`. Check the HTTPS response, headers and scanner before closing the session.
+- For suspected compromise, restrict traffic at the provider, preserve logs and a private snapshot, revoke affected access and rotate credentials from a trusted device. Rebuild from clean media, restore verified artifacts and check DNS, TLS and CI access. A compromised web release could expose data entered while it was active. Assess that window and notify affected users through an approved channel. See [SECURITY.md](../SECURITY.md).

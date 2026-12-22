@@ -240,6 +240,30 @@ try {
       );
     }
     if (path === "scanner") {
+      await page.evaluate(async () => {
+        const { checkImage } = await import("/image-check.js");
+        const canvas = document.createElement("canvas");
+        for (const type of ["image/webp", "image/jpeg"]) {
+          const blob = await new Promise((resolve) =>
+            canvas.toBlob(resolve, type),
+          );
+          if (blob.type !== type) throw Error("Missing image encoder");
+          await checkImage(blob);
+        }
+        const svg = new Blob(
+          [
+            '<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="100mm"><image/></svg>',
+          ],
+          { type: "image/svg+xml" },
+        );
+        let rejected = false;
+        try {
+          await checkImage(svg);
+        } catch {
+          rejected = true;
+        }
+        if (!rejected) throw Error("Expected non-label SVG rejection");
+      });
       await page.click("#try-scan");
       await page.waitForSelector(".edit-scan");
       assert((await page.textContent("#scan-results")).includes("MAC AURA"));

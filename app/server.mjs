@@ -8,6 +8,7 @@ const port = Number(process.env.PORT || 4173);
 const files = {
   "/": ["app/public/index.html", "text/html"],
   "/example.png": ["examples/trunk.png", "image/png"],
+  "/image-check.js": ["app/public/image-check.js", "text/javascript"],
   "/scanner.js": ["app/public/scanner.js", "text/javascript"],
   "/style.css": ["app/public/style.css", "text/css"],
   "/main.js": ["app/public/main.js", "text/javascript"],
@@ -63,7 +64,8 @@ watch(".", { recursive: true }, (_, path) => {
   timer = setTimeout(verify, 300);
 });
 verify();
-let activeScans = 0;
+let activeScans = 0,
+  activeGenerators = 0;
 function generate(body, scan = false) {
   return new Promise((resolve, reject) => {
     const child = execFile(
@@ -84,11 +86,17 @@ function generate(body, scan = false) {
   });
 }
 const server = createServer(async (req, res) => {
+  res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader(
+    "Permissions-Policy",
+    "camera=(self), microphone=(), geolocation=()",
+  );
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader(
     "Content-Security-Policy",
-    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'",
   );
   function json(data, code = 200) {
     res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
@@ -102,6 +110,12 @@ const server = createServer(async (req, res) => {
     )
       return json({ error: "Local requests only" }, 403);
     const path = req.url.split("?")[0];
+    if (
+      path !== "/api" &&
+      path !== "/decode" &&
+      !["GET", "HEAD"].includes(req.method)
+    )
+      return json({ error: "Method not allowed" }, 405);
     if (Object.hasOwn(files, path)) {
       const [file, type] = files[path];
       res.setHeader("Content-Type", type);
@@ -165,25 +179,34 @@ const server = createServer(async (req, res) => {
       return json({ error: "Waiting for passing checks" }, 503);
     const current = revision;
     const key = body.action;
-    if (!["render", "convert"].includes(key) && !cache.has(key))
-      cache.set(
-        key,
-        generate(body).catch((e) => {
-          cache.delete(key);
-          throw e;
-        }),
-      );
-    const response = await (cache.get(key) || generate(body));
+    let task = cache.get(key);
+    if (!task) {
+      if (activeGenerators >= 2)
+        return json({ error: "Generator busy. Try again shortly." }, 429);
+      activeGenerators++;
+      task = generate(body).finally(() => {
+        activeGenerators--;
+      });
+      if (!["render", "convert"].includes(key)) {
+        cache.set(key, task);
+        task.catch(() => {
+          if (cache.get(key) === task) cache.delete(key);
+        });
+      }
+    }
+    const response = await task;
     if (current !== revision)
       return json({ error: "Source changed. Rechecking." }, 503);
     json(response, response.error ? 422 : 200);
   } catch (error) {
     if (error instanceof SyntaxError)
       return json({ error: "Invalid JSON" }, 400);
-    console.error(error);
+    console.error("Request failed", error.code || error.name);
     json({ error: "Generation failed. See the app terminal." }, 500);
   }
 });
+server.requestTimeout = 30000;
+server.headersTimeout = 10000;
 server.listen(port, "127.0.0.1", () =>
   console.log("CaseQR listening at http://127.0.0.1:" + server.address().port),
 );

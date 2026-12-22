@@ -1,3 +1,4 @@
+import { checkImage, checkSize } from "./image-check.js";
 export function mountScanner({
   app,
   intro,
@@ -198,18 +199,13 @@ export function mountScanner({
     try {
       const blob = await getBlob();
       if (id !== seq) return;
-      if (!blob || blob.size > 16 * 1024 * 1024)
-        throw Error("Choose an image up to 16 MiB.");
-      if (
-        !["image/jpeg", "image/png", "image/webp", "image/svg+xml"].includes(
-          blob.type,
-        )
-      )
-        throw Error("Use a Drop a PNG, JPEG, WebP or exported SVG.");
+      await checkImage(blob);
+      if (id !== seq) return;
       url = URL.createObjectURL(blob);
       preview.src = url;
       await preview.decode();
       if (id !== seq) return;
+      checkSize(preview.naturalWidth, preview.naturalHeight);
       empty.hidden = true;
       preview.hidden = false;
       if (blob.type === "image/svg+xml") {
@@ -244,7 +240,15 @@ export function mountScanner({
   camera.onclick = async () => {
     if (stream) {
       if (!video.videoWidth) return;
-      const capture = snapshot(video, video.videoWidth, video.videoHeight);
+      const scale = Math.min(
+        1,
+        2800 / Math.max(video.videoWidth, video.videoHeight),
+      );
+      const capture = snapshot(
+        video,
+        Math.round(video.videoWidth * scale),
+        Math.round(video.videoHeight * scale),
+      );
       return load(() => capture);
     }
     reset();

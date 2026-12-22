@@ -34,7 +34,7 @@ writeFileSync(
   out + "spec.json",
   JSON.stringify({ html: marked.parse(read("SPEC.md")) }),
 );
-for (const file of ["main.js", "style.css", "scanner.js"])
+for (const file of ["main.js", "style.css", "scanner.js", "image-check.js"])
   copy("app/public/" + file, file);
 for (const file of ["viewer.js", "model.js"])
   writeFileSync(

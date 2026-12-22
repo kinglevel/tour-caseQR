@@ -27,6 +27,7 @@
   document.querySelector("#state").textContent = "Loading…";
   document.querySelector("#app .loading").textContent =
     "Loading the scanner and generator on this device. The first download may take a moment. Photos and case details stay in your browser.";
+  let scanning = false;
   window.caseqrBrowser = {
     ready: Promise.all([
       request({ action: "start" }),
@@ -34,6 +35,14 @@
       import("/viewer.js"),
     ]).then(([status]) => status),
     request,
-    scan: (blob) => request({ action: "scan", blob }),
+    async scan(blob) {
+      if (scanning) throw Error("Scanner busy. Try again shortly.");
+      scanning = true;
+      try {
+        return await request({ action: "scan", blob });
+      } finally {
+        scanning = false;
+      }
+    },
   };
 })();
