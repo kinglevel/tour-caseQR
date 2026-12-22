@@ -42,14 +42,28 @@ async function decode(blob) {
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const symbols = await readBarcodes(image, { formats: ["QRCode"] });
-    return JSON.parse(
-      scan(
-        image.width,
-        image.height,
-        new Uint8Array(image.data.buffer),
-        JSON.stringify(symbols.map((s) => Array.from(s.bytes))),
-      ),
-    );
+    const args = [
+      image.width,
+      image.height,
+      new Uint8Array(image.data.buffer),
+      JSON.stringify(symbols.map((s) => Array.from(s.bytes))),
+    ];
+    if (scale < 1) {
+      // Also hand over the picture at full size, where distant labels are still readable.
+      // If the device cannot hold it, the reduced picture is read alone.
+      try {
+        const large = new OffscreenCanvas(width, height);
+        const all = large.getContext("2d", { alpha: false });
+        all.fillStyle = "white";
+        all.fillRect(0, 0, width, height);
+        all.drawImage(bitmap, 0, 0);
+        const full = all.getImageData(0, 0, width, height);
+        return JSON.parse(
+          scan(...args, width, height, new Uint8Array(full.data.buffer)),
+        );
+      } catch {}
+    }
+    return JSON.parse(scan(...args));
   } finally {
     bitmap.close();
   }

@@ -21,6 +21,13 @@ if (digest !== readFileSync("app/spec.sha256", "utf8").trim())
   throw Error(
     "SPEC.md changed. Review the codec, fixtures and showroom before updating app/spec.sha256. See CONTRIBUTING.md.",
   );
+const digest2 = createHash("sha256")
+  .update(readFileSync("SPEC-v2.md"))
+  .digest("hex");
+if (digest2 !== readFileSync("app/spec-v2.sha256", "utf8").trim())
+  throw Error(
+    "SPEC-v2.md changed. Review the codec, fixtures and showroom before updating app/spec-v2.sha256. See CONTRIBUTING.md.",
+  );
 run(process.execPath, ["app/security.mjs"]);
 run(python, ["-B", "-m", "unittest"]);
 run(process.execPath, ["tests/check_vectors.mjs"]);
@@ -28,4 +35,4 @@ run(python, ["-B", "optical/check.py"]);
 run(python, ["-B", "-m", "tools.recognition"]);
 run(python, ["-B", "app/check_labels.py"]);
 run(process.execPath, ["app/check-model.mjs"]);
-console.log("CaseQR v1 conformance checks passed.");
+console.log("CaseQR v1 and v2 conformance checks passed.");

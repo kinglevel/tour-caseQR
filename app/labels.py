@@ -17,7 +17,9 @@ from distance import K, locate, marked
 from caseqr.geometry import VARIANTS
 from caseqr.openings import Mechanism
 from caseqr.orientation import Face, encode_orientation, decode_orientation
-from probe import read
+from probe import candidates, read
+from caseqr.v2 import decode_label, encode_label
+import layered
 from caseqr.wheels import corners, mirrored_order
 
 COLOURS = json.loads((ROOT / "caseqr" / "department-sets.json").read_text())["departmentSets"][0]["colours"]
@@ -58,7 +60,7 @@ def svg_path(frame):
     return "".join(runs)
 
 
-def render_svg(frame, mm, name=None, department=None, colour=None):
+def render_svg(frame, mm, name=None, department=None, colour=None, version=1):
     n = len(frame)
     label = name is not None
     h = n+48 if label else n
@@ -74,7 +76,7 @@ def render_svg(frame, mm, name=None, department=None, colour=None):
         for text, y, colour, maximum in [(name,13.5,"#101113",15),(department,h-4,ink,12)]:
             size = min(maximum, (n-10)/len(text))
             svg.append(f'<text x="{n/2}" y="{y}" text-anchor="middle" xml:space="preserve" font-family="Arial, sans-serif" font-weight="900" font-size="{size}" fill="{colour}">{escape(text)}</text>')
-        svg.append(f'<text x="{n/2}" y="{top+n+6}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="0.8" fill="#101113">CASEQR V1</text>')
+        svg.append(f'<text x="{n/2}" y="{top+n+6}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="6.5" letter-spacing="0.8" fill="#101113">CASEQR V{version}</text>')
         svg.append(f'<text x="{n/2}" y="{top+n+12.5}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="600" font-size="5.4" fill="#101113">github.com/kinglevel/tour-caseQR</text>')
     return "".join(svg) + "</svg>"
 
@@ -95,13 +97,17 @@ def model_data(decoded, mm):
                 openings=decoded["openings"], labelWidth=mm)
 
 
-def render(fields, mm=100):
+def render(fields, mm=100, version=1):
     if not isinstance(mm,int) or not 1 <= mm <= 5000:
         raise ValueError("Enter a marker width in whole millimetres from 1 to 5000.")
+    if version not in (1, 2):
+        raise ValueError("Choose label version 1 or 2.")
     values = dict(fields)
     values["body"] = Body(**values.get("body",{"shape":"custom"}))
     if len(values["axes"]) != 3:
         raise ValueError("Supply all three dimensions.")
+    if version == 2:
+        return render_v2(fields, values, mm)
     pair = encode_pair(**values)
     decoded = decode_pair(*pair)
     if encode_pair(**decoded) != pair:
@@ -113,9 +119,28 @@ def render(fields, mm=100):
         raise ValueError("Optical verification failed.")
     key = decoded["department"]
     display = ("POWER & DATA" if key=="power" else key.upper()) if key in DEPARTMENTS else key
-    return dict(input=fields, model=model_data(decoded, mm), coarse=pair[0].hex(),fine=pair[1].hex(),
+    return dict(input=fields, version=1, model=model_data(decoded, mm), coarse=pair[0].hex(),fine=pair[1].hex(),
                 display=display,colour=COLOURS.get(key),
                 svg=render_svg(frame,mm,decoded["name"],display,COLOURS.get(key)))
+
+
+def render_v2(fields, values, mm):
+    """The same record on the three-layer carrier. Encode, decode, re-encode and read it optically."""
+    frames = encode_label(**values)
+    decoded = decode_label(*frames)
+    if encode_label(**decoded) != frames:
+        raise ValueError("Non-reproducible binary record")
+    frame = np.pad(layered.marker(frames), 1, constant_values=255)
+    scan = np.repeat(np.repeat(frame,5,0),5,1)
+    corners = next((c for c, _ in candidates(scan)), None)
+    if corners is None or layered.read(scan, corners) != frames:
+        raise ValueError("Optical verification failed.")
+    key = decoded["department"]
+    display = ("POWER & DATA" if key=="power" else key.upper()) if key in DEPARTMENTS else key
+    return dict(input=fields, version=2, model=model_data(decoded, mm),
+                identity=frames[0].hex(), middle=frames[1].hex(), near=frames[2].hex(),
+                display=display, colour=COLOURS.get(key),
+                svg=render_svg(frame,mm,decoded["name"],display,COLOURS.get(key),2))
 
 
 def orientation(face, mm=80):
@@ -165,7 +190,7 @@ def handle(request):
         return [orientation(f.name) for f in Face]
     if action=="render":
         fields = resize_mounts(request["input"], request.get("mountAxes"))
-        return render(fields, request.get("mm",100))
+        return render(fields, request.get("mm",100), request.get("version",1))
     raise ValueError("Unknown request")
 
 

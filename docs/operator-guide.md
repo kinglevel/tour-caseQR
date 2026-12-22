@@ -22,7 +22,7 @@ Open [the local app](http://127.0.0.1:4173). The first run creates a Python virt
 - **Generator** edits one physical identity. Set dimensions, openings, wheel positions and relationships. Choose a [touring footprint](research.md#touring-footprints) in cm or type custom measurements. Width and depth edits preserve the edge offsets of four mirrored mounts. Check other layouts manually. Inspect the binary frames, download an SVG or print at actual size. Marker width includes the white margin. The two asset bands and version line add height.
 - **Showroom** includes twelve example tags with department filters and on-screen inspection. Use a template to create a fresh UUID without example links or compatibility membership. Example exports carry demonstration UUIDs. Use the generator for real objects.
 - **Orientation** provides the six universal face codes using a standard QR byte-mode carrier. A binary-aware reader is required. The experimental identity carrier uses a custom dual-resolution layout.
-- **Specification** reads the local v1 draft. The app does not store drafts across reloads. Save the input and frames through the binary inspector before closing the page.
+- **Specification** reads the local v1 draft, followed by the experimental v2 draft. The app does not store drafts across reloads. Save the input and frames through the binary inspector before closing the page.
 
 **Repository rule:** the showroom must agree with the specification. Generation is blocked until local conformance checks pass. See [testing and specification review](../CONTRIBUTING.md) and run `npm run test:all` with Chrome before merging changes.
 
@@ -30,22 +30,31 @@ Open [the local app](http://127.0.0.1:4173). The first run creates a Python virt
 
 Open [Scanner](http://127.0.0.1:4173/#scanner) after running `npm run app`. Choose an image or drop it on the preview. The browser accepts PNG, JPEG, WebP and exported SVG labels. An SVG is rendered as pixels before decoding. **Use camera** requests video only. Focus and choose **Capture and read**. The browser sends the still to the loopback server and stops the camera. Use **Clear** to discard results. Images are processed in memory.
 
-- **Both layers** means the reader recovered a matching, validated pair. Expand the data to inspect physical details and raw hex, or download JSON. **Open in generator** replaces the current draft after confirmation and preserves the scanned UUID for the same object. Check the actual measurements and select the print width before printing. Demonstration IDs open as fresh templates.
+- **Both layers** means the reader recovered a matching, validated pair. Expand the data to inspect physical details and raw hex, or download JSON. **Open in generator** replaces the current draft after confirmation, preserves the scanned UUID for the same object and selects the label format that was scanned. Check the actual measurements and select the print width before printing. Demonstration IDs open as fresh templates.
 - **Identity only** means the fine record is unavailable. Try a sharper crop or move closer. No missing geometry is inferred.
 - **Orientation** names a universal face. It does not identify a case.
+- A **version 2** label reports **Identity only** (UUID, department and object type, without the name), **Identity and dimensions** (adds the name and external dimensions) or **All three layers**. Move closer for more. See [version 2 labels](#version-2-labels).
 - The scanner lists distinct records, so repeated copies of one sticker do not count as separate assets. It cannot guarantee that every visible object has been found. Scan individual cases again if a result is missing.
 
 ### Command line and local API
 
-After `npm ci`, run `npm run decode -- photo.jpg` or `npm run --silent decode -- photo.jpg --json`. The command sets up the local Python dependencies on first use. Supply `-` for standard input. JSON output contains a `results` array with status `complete`, `coarse` or `orientation`. An unreadable image returns an error and a nonzero exit code.
+After `npm ci`, run `npm run decode -- photo.jpg` or `npm run --silent decode -- photo.jpg --json`. The command sets up the local Python dependencies on first use. Supply `-` for standard input. JSON output contains a `results` array with status `complete`, `coarse` or `orientation`. Version 2 labels add `"version": 2` and use status `identity`, `summary` or `complete`, with the frames under `identity`, `middle` and `near`. An unreadable image returns an error and a nonzero exit code.
 
-The loopback server also accepts raw PNG, JPEG or WebP bytes with the matching image content type. The raster limit is 16 MiB, 25 megapixels and 16,384 pixels per side. Larger accepted images are resized to at most 2,800 pixels on the long side for processing. The server does not accept a path or remote URL.
+The loopback server also accepts raw PNG, JPEG or WebP bytes with the matching image content type. The raster limit is 16 MiB, 25 megapixels and 16,384 pixels per side. Larger accepted images are resized to at most 2,800 pixels on the long side for processing. The command line and the local server then also read squares that are small in the picture from the original pixels, so a distant label in a large photograph is not lost. The hosted site does the same when the device has the memory for it. The server does not accept a path or remote URL.
 
 ```sh
 curl -H 'Content-Type: image/png' --data-binary @examples/trunk.png http://127.0.0.1:4173/decode
 ```
 
 Treat decoded records as untrusted claims. See [security guidance](../SECURITY.md) and the [print trial protocol](print-trials.md).
+
+### Version 2 labels
+
+Under **Label format** in the generator, choose **V2 experimental** to print the same record on the [three-layer carrier](../optical/v2-carrier.md). The label prints `CASEQR V2`. Every record that fits a version 1 label fits a version 2 label, and the UUID stays the same when you reprint in the other format.
+
+- A version 2 label is meant to give the identity from further away: UUID, home department and object type. The equipment name and external dimensions need a closer read, and wheels, openings and links a closer one still.
+- The scanner, the command line and the hosted site read both versions. Older readers that know only version 1 cannot read a version 2 label.
+- Version 2 is an experimental draft and has not been printed and tested on cases. Use it for trials. Do not issue permanent labels with it.
 
 ### Interactive 3D preview
 

@@ -38,6 +38,19 @@ Decode each stream as one Reed–Solomon block with 80 parity bytes. The [refere
 
 If only coarse data survives, report the identity separately. A custom department code needs the fine layer to recover the text. Leave unreadable dimensions unknown. A copied marker can pass every check. See [security limits](../SECURITY.md).
 
+## Version 2 labels
+
+A label printed **CASEQR V2** has the same perimeter and long L around a different grid. Its cells are larger, with a small 2 × 2 block in one corner and single dots along two edges.
+
+<img src="../examples/trunk-v2.png" width="300" alt="CaseQR version 2 square with large cells, a small block in each cell and single dots at the cell edges">
+
+1. Rectify the perimeter to 118 × 118 atoms and put the long L at the upper left. Remove 9 atoms on each side. This leaves 100 × 100 atoms in 20 × 20 cells.
+2. Read the colour at the centre of each cell, left to right, then top to bottom. Pack white as 1, most significant bit first. The first 56 cells give `43 41 53 45 51 52 02`: `CASEQR` and the version 2 identity byte.
+3. Those 400 bits are one Reed–Solomon block with 22 parity bytes. It recovers the 28-byte identity frame: UUID, department and object type.
+4. The name and dimensions are in the 2 × 2 blocks, and the remaining fields in the single dots. Both are whitened. Follow the [carrier mapping](../optical/v2-carrier.md) and the [version 2 draft](../SPEC-v2.md).
+
+The scanner and `tools.recognition --read` accept both versions. Try `examples/trunk-v2.png`. It decodes to the same record as `examples/trunk.png`.
+
 ## Try a complete read offline
 
 From the repository root, install the optical dependencies once using Python 3.12. On Windows substitute `.venv/Scripts/python.exe` for `.venv/bin/python`. If you already ran the showroom setup, skip the first two commands.

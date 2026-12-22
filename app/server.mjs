@@ -54,7 +54,7 @@ watch(".", { recursive: true }, (_, path) => {
   if (
     !path ||
     /(^|\/)(\.|node_modules|__pycache__)/.test(path) ||
-    !/\.(py|mjs|js|json|html|css|sha256|txt|svg|png)$|^SPEC\.md$/.test(path)
+    !/\.(py|mjs|js|json|html|css|sha256|txt|svg|png)$|^SPEC(-v2)?\.md$/.test(path)
   )
     return;
   revision++;
@@ -158,7 +158,12 @@ const server = createServer(async (req, res) => {
     }
     if (path === "/status") return json(status);
     if (path === "/spec")
-      return json({ html: marked.parse(readFileSync("SPEC.md", "utf8")) });
+      return json({
+        html:
+          marked.parse(readFileSync("SPEC.md", "utf8")) +
+          "<hr>" +
+          marked.parse(readFileSync("SPEC-v2.md", "utf8")),
+      });
     if (
       path !== "/api" ||
       req.method !== "POST" ||

@@ -1,3 +1,23 @@
 # CaseQR
 
 The showroom must agree with SPEC.md. Follow CONTRIBUTING.md. Do not fork the codec into the UI, serve unverified tags, or bypass the review lock. Add regression tests when changing behaviour. Run npm run test:all after relevant changes and report any failing or unavailable checks.
+
+## Scope: read this before proposing anything
+
+CaseQR is a global warehouse and rental identity format. It is never tour, show or production related. This has been the concept from the start.
+
+- The label describes the permanent physical object only. Anything that can differ per tour, show, job or load stays outside the code: weight, contents, destination, truck, unload order, assignments.
+- Never propose a weight field. Weight differs depending on the tour.
+- Frame research, use cases and priorities around warehouse and rental work (returns, sorting by home department, inventory, load planning from permanent dimensions). Do not use touring-crew or production practice as the basis for a field or a priority.
+- Every version must stay backwards compatible: a newer reader must read every earlier label.
+
+Check the owner's earlier decisions before proposing a field, a priority order or a format change. Read SPEC.md, the agreed design in docs/operator-guide.md, README.md, GOVERNANCE.md and ROADMAP.md first. If a proposal conflicts with a recorded decision, say so and ask. Do not present it as new.
+
+## Specification approval: a human must read it first
+
+This is a hard requirement. A specification (SPEC.md, SPEC-v2.md or any later one) is approved only after a human has read it and said so.
+
+- Never mark a specification as reviewed or approved, and never remove a "Not reviewed" notice, on your own. Passing tests, a summary you wrote, answers to single questions or a general go-ahead are not approval.
+- Before treating a specification as approved, the owner must state in the conversation that they have read the document itself. Ask if it is unclear. Record who approved it and the date in CHANGELOG.md.
+- Decisions the owner gives on single points are recorded as decisions. The document stays unreviewed until they have read all of it.
+- The digests in app/spec.sha256 and app/spec-v2.sha256 are part of the review lock. If you must refresh one so the app runs with an unreviewed draft, the draft keeps its "Not reviewed" notice and you tell the owner in the same reply that the digest is yours, not an approval.

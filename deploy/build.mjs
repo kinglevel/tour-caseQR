@@ -32,7 +32,12 @@ writeFileSync(
 );
 writeFileSync(
   out + "spec.json",
-  JSON.stringify({ html: marked.parse(read("SPEC.md")) }),
+  JSON.stringify({
+    html:
+      marked.parse(read("SPEC.md")) +
+      "<hr>" +
+      marked.parse(read("SPEC-v2.md")),
+  }),
 );
 for (const file of ["main.js", "style.css", "scanner.js", "image-check.js"])
   copy("app/public/" + file, file);
@@ -42,7 +47,7 @@ for (const file of ["viewer.js", "model.js"])
     read("app/public/" + file).replace("../../node_modules/three/build/", "./"),
   );
 for (const file of ["client.js", "worker.js"]) copy("deploy/web/" + file, file);
-for (const file of ["vectors.json", "SPEC.md", "llms.txt", "LICENSE"])
+for (const file of ["vectors.json", "SPEC.md", "SPEC-v2.md", "llms.txt", "LICENSE"])
   copy(file, file);
 copy("examples/trunk.png", "example.png");
 copy("node_modules/lucide/dist/umd/lucide.min.js", "icons.js");
