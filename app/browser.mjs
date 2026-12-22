@@ -112,6 +112,76 @@ try {
   await page.click(".edit-scan");
   await ready();
   assert.equal(await page.inputValue("#uuid"), uuid);
+  // A distant version 2 label in a large photograph is read from the full-size pixels.
+  const far = spawnSync(
+    ".venv/bin/python",
+    [
+      "-B",
+      "-c",
+      `import sys
+sys.path[:0] = ["app", "optical"]
+import cv2 as cv, numpy as np, layered
+from labels import render, templates
+tag = render(templates()[0], 100, 2)
+grid = np.pad(layered.marker(tuple(bytes.fromhex(tag[k]) for k in ("identity", "middle", "near"))), 4, constant_values=255)
+photo = np.full((2160, 3840), 255, np.uint8)
+small = cv.resize(grid.repeat(8, 0).repeat(8, 1), (40, 40), interpolation=cv.INTER_AREA)
+photo[1000:1040, 900:940] = cv.GaussianBlur(small, (0, 0), .6)
+sys.stdout.buffer.write(cv.imencode(".png", photo)[1].tobytes())`,
+    ],
+    { maxBuffer: 1 << 26 },
+  );
+  assert.equal(far.status, 0, String(far.stderr));
+  await page.click('a[href="#scanner"]');
+  await page.setInputFiles("#scan-file", {
+    name: "far.png",
+    mimeType: "image/png",
+    buffer: far.stdout,
+  });
+  await page.waitForSelector("#scan-results .badge:text-is('Identity only')");
+  assert(
+    (await page.textContent("#scan-results")).includes(
+      "550e8400-e29b-41d4-a716-446655440000",
+    ),
+  );
+  await page.click('a[href="#generator"]');
+  await ready();
+  // The same record as a version 2 label: generate, export, scan and reopen it.
+  await page.click('[data-version="2"]');
+  await ready();
+  assert((await page.textContent("#bytes")).includes("Identity 28 B"));
+  assert((await page.textContent("#lab")).includes("v2 experimental"));
+  await page.click("#inspect");
+  assert((await page.textContent("dialog")).includes("132 bytes"));
+  await page.click("#close");
+  const pending2 = page.waitForEvent("download");
+  await page.click("#download");
+  const svg2 = await readFile(await (await pending2).path(), "utf8");
+  assert(
+    svg2.includes("CASEQR V2") &&
+      svg2.includes('viewBox="0 0 120 168"') &&
+      !svg2.includes(uuid),
+  );
+  await page.click('[data-version="1"]');
+  await ready();
+  await page.click('a[href="#scanner"]');
+  await page.setInputFiles("#scan-file", {
+    name: "tag2.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(svg2),
+  });
+  await page.waitForSelector(".edit-scan");
+  const scanned = await page.textContent("#scan-results");
+  assert(scanned.includes(uuid) && scanned.includes("All three layers"));
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.click(".edit-scan");
+  await ready();
+  assert.equal(await page.inputValue("#uuid"), uuid);
+  // A scanned version 2 label reopens as version 2.
+  assert((await page.textContent("#bytes")).includes("Identity 28 B"));
+  await page.click('[data-version="1"]');
+  await ready();
+  assert((await page.textContent("#bytes")).includes("Coarse 40 B"));
   await page.click("#imperial");
   await page.waitForFunction(
     () => document.querySelector("#dim0").value === "3000/127",

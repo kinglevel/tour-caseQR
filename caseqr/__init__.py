@@ -72,34 +72,47 @@ def _identity(body):
                 object_type=_key(body[16] & 15, OBJECTS))
 
 
-def encode_coarse(uuid, department, object_type, name):
+def pack_name(name):
+    """Sixteen six-bit codes in twelve bytes, zero padded on the right."""
     number = 0
     for c in validate(name):
         number = (number << 6) | (ALPHABET.index(c)+1)
-    packed = (number << (6*(16-len(name)))).to_bytes(12, "big")
-    return _frame(PayloadType.COARSE, _prefix(uuid, department, object_type)+packed, COARSE_SIZE)
+    return (number << (6*(16-len(name)))).to_bytes(12, "big")
 
 
-def decode_coarse(data):
-    body = _check(data, PayloadType.COARSE, COARSE_SIZE)
-    number = int.from_bytes(body[17:], "big")
+def unpack_name(packed):
+    number = int.from_bytes(packed, "big")
     codes = [(number >> shift) & 63 for shift in range(90, -1, -6)]
     if 0 in codes:
         end = codes.index(0)
         if any(codes[end:]):
             raise ValueError("Nonzero character after name padding")
         codes = codes[:end]
-    name = validate("".join(ALPHABET[c-1] for c in codes))
-    return dict(_identity(body), name=name)
+    return validate("".join(ALPHABET[c-1] for c in codes))
 
 
-def encode_fine(uuid, department, object_type, axes, *, body=Body("custom"),
-                construction="unspecified", system=None, wheels=(), openings=(),
-                group=None, links=(), wheelboard=False, added_height=None):
-    raw = bytearray(_prefix(uuid, department, object_type))
-    if raw[-1] >> 4 == 15:
+def encode_coarse(uuid, department, object_type, name):
+    return _frame(PayloadType.COARSE, _prefix(uuid, department, object_type)+pack_name(name), COARSE_SIZE)
+
+
+def decode_coarse(data):
+    body = _check(data, PayloadType.COARSE, COARSE_SIZE)
+    return dict(_identity(body), name=unpack_name(body[17:]))
+
+
+def detail_parts(uuid, department, object_type, axes, *, body=Body("custom"),
+                 construction="unspecified", system=None, wheels=(), openings=(),
+                 group=None, links=(), wheelboard=False, added_height=None):
+    """The fine fields in wire order as (identity, custom department, dimensions, remainder).
+
+    Version 1 concatenates them in one frame. Later versions place them in separate frames.
+    """
+    identity = _prefix(uuid, department, object_type)
+    custom = b""
+    if identity[-1] >> 4 == 15:
         key = department.encode("utf-8")
-        raw.extend(bytes([len(key)]) + key)
+        custom = bytes([len(key)]) + key
+    raw = bytearray()
     if not isinstance(wheelboard, bool) or (added_height is not None and not wheelboard):
         raise ValueError("Board height requires an explicit wheelboard declaration")
     wheels, links = list(wheels), list(links)
@@ -111,7 +124,7 @@ def encode_fine(uuid, department, object_type, axes, *, body=Body("custom"),
     flags = (_code(construction, CONSTRUCTIONS) | ((group is not None) << 4)
              | (wheelboard << 5) | ((len(board) == 6) << 6))
     doors = encode_openings(openings)
-    raw.extend(box + shape + bytes([flags, len(doors), len(wheels), len(links)]))
+    raw.extend(shape + bytes([flags, len(doors), len(wheels), len(links)]))
     raw.extend(board + doors + records)
     asset = _uuid(uuid)
     gid = None
@@ -130,7 +143,11 @@ def encode_fine(uuid, department, object_type, axes, *, body=Body("custom"),
         seen.add((relation, other))
         raw.append(RELATIONS.index(relation)+1)
         raw.extend(other)
-    return _frame(PayloadType.FINE, raw, FINE_SIZE)
+    return identity, custom, box, bytes(raw)
+
+
+def encode_fine(uuid, department, object_type, axes, **detail):
+    return _frame(PayloadType.FINE, b"".join(detail_parts(uuid, department, object_type, axes, **detail)), FINE_SIZE)
 
 
 class _Reader:
@@ -149,7 +166,17 @@ class _Reader:
 
 def decode_fine(data):
     """Return exact quantities as input-compatible strings, including fractions."""
-    raw = _check(data, PayloadType.FINE, FINE_SIZE)
+    result = parse_detail(_check(data, PayloadType.FINE, FINE_SIZE))
+    if encode_fine(**result) != data:
+        raise ValueError("Noncanonical fine payload")
+    return result
+
+
+def parse_detail(raw):
+    """Parse identity, custom department, dimensions and the remaining fine fields.
+
+    Trailing bytes are not inspected. The caller re-encodes the result to reject them.
+    """
     r = _Reader(raw)
     result = _identity(r.take(17))
     if result["department"] is None:
@@ -198,8 +225,6 @@ def decode_fine(data):
         if not 1 <= code <= len(RELATIONS):
             raise ValueError("Unknown relationship")
         result["links"].append((RELATIONS[code-1], str(UUID(bytes=r.take(16)))))
-    if encode_fine(**result) != data:
-        raise ValueError("Noncanonical fine payload")
     return result
 
 

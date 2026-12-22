@@ -9,19 +9,25 @@ import cv2 as cv
 import numpy as np
 
 from caseqr import decode_pair
+from caseqr.v2 import decode_label
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "examples"
 sys.path.insert(0, str(ROOT / "optical"))
 from distance import K, locate, marked
-from probe import read
+from probe import candidates, read
+import layered
 
 
 def decoded(image):
     pair = read(image, K, locate, retry=True)
+    if pair[0] is None:
+        # Not a version 1 marker. Try the three-layer carrier of version 2.
+        pair = next((frames for frames in (layered.read(image, corners) for corners, _ in candidates(image))
+                     if frames[0] is not None), pair)
     if None in pair:
-        raise ValueError("Both layers are required for a complete example")
-    record = decode_pair(*pair)
+        raise ValueError("Every layer is required for a complete example")
+    record = decode_label(*pair) if len(pair) == 3 else decode_pair(*pair)
     record["body"] = asdict(record["body"])
     return pair, json.dumps(record, ensure_ascii=False, indent=2) + "\n"
 
@@ -79,7 +85,21 @@ def check(write):
                 path.write_text(content, encoding="utf-8")
             if path.read_text(encoding="utf-8") != content:
                 raise ValueError(f"Stale {path}. Review before regenerating.")
-    print("Recognition examples match both frames in all four rotations.")
+    # The trunk again as a version 2 label. It must decode to the same record.
+    row = json.loads((ROOT / "vectors.json").read_text(encoding="utf-8"))["v2"]["trunk"]
+    expected = tuple(bytes.fromhex(row[k]) for k in ("identity", "middle", "near"))
+    pixels = np.pad(layered.marker(expected), 1, constant_values=255).repeat(8, 0).repeat(8, 1)
+    png = OUT / "trunk-v2.png"
+    if write and not cv.imwrite(str(png), pixels):
+        raise OSError(png)
+    image = cv.imread(str(png), cv.IMREAD_GRAYSCALE)
+    if not np.array_equal(image, pixels):
+        raise ValueError(f"{png} differs from the reference carrier")
+    for turn in range(4):
+        frames, record = decoded(np.rot90(image, turn).copy())
+        if frames != expected or record != (OUT / "trunk.json").read_text(encoding="utf-8"):
+            raise ValueError(f"trunk-v2 mismatch at turn {turn}")
+    print("Recognition examples match every frame in all four rotations, in both versions.")
 
 
 if __name__ == "__main__":
