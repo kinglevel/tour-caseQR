@@ -1,0 +1,56 @@
+{
+  "version": "0.3.0",
+  "profiles": {
+    "caseqr": {
+      "limit": 16,
+      "alphabet": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./_+&():,#%'!?@[]=*<>;^~$"
+    }
+  },
+  "words": {
+    "AMPLIFIER": "AMP",
+    "CONTROLLER": "CTRL",
+    "DISTRIBUTION": "DIST",
+    "POWER": "PWR",
+    "CABLE": "CBL",
+    "CONNECTOR": "CONN",
+    "EXTENSION": "EXT",
+    "RECEIVER": "RX",
+    "TRANSMITTER": "TX",
+    "SPARE": "SPR",
+    "ACCESSORIES": "ACC",
+    "MOTOR": "MTR",
+    "EQUIPMENT": "EQPT",
+    "BATTERY": "BATT",
+    "WIRELESS": "WLS"
+  },
+  "measurements": {
+    "metre": {"suffix": "M", "fractional": true},
+    "millimetre": {"suffix": "MM", "fractional": true},
+    "centimetre": {"suffix": "CM", "fractional": true},
+    "kilometre": {"suffix": "KM", "fractional": true},
+    "inch": {"suffix": "IN", "fractional": true},
+    "foot": {"suffix": "FT", "fractional": true},
+    "yard": {"suffix": "YD", "fractional": true},
+    "mile": {"suffix": "MI", "fractional": true},
+    "kilogram": {"suffix": "KG", "fractional": true},
+    "pound": {"suffix": "LB", "fractional": true},
+    "short_ton": {"suffix": "UST", "fractional": true},
+    "long_ton": {"suffix": "UKT", "fractional": true},
+    "ampere": {"suffix": "A", "fractional": true},
+    "tonne": {"suffix": "T", "fractional": true},
+    "channel": {"suffix": "CH", "fractional": false},
+    "rack_unit": {"suffix": "U", "fractional": true}
+  },
+  "suffixes": {
+    "wheelboard": ["WB", "WB"],
+    "dolly": ["DOLLY", "DLY"],
+    "front": ["FRONT", "FRT"],
+    "rear": ["REAR", "RR"],
+    "top": ["TOP", "TOP"],
+    "bottom": ["BOTTOM", "BTM"],
+    "left": ["LEFT", "LH"],
+    "right": ["RIGHT", "RH"],
+    "lid": ["LID", "LID"],
+    "cart": ["CART", "CRT"]
+  }
+}

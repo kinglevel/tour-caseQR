@@ -1,0 +1,151 @@
+import { createServer } from "node:http";
+import { readFileSync, watch } from "node:fs";
+import { execFile } from "node:child_process";
+import { marked } from "marked";
+import { python } from "./setup.mjs";
+
+const port = Number(process.env.PORT || 4173);
+const files = {
+  "/": ["app/public/index.html", "text/html"],
+  "/style.css": ["app/public/style.css", "text/css"],
+  "/main.js": ["app/public/main.js", "text/javascript"],
+  "/icons.js": [
+    "node_modules/lucide/dist/umd/lucide.min.js",
+    "text/javascript",
+  ],
+  "/inter.woff2": [
+    "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+    "font/woff2",
+  ],
+  "/vectors.json": ["vectors.json", "application/json"],
+};
+for (const path of ["model.js", "viewer.js"])
+  files["/" + path] = ["app/public/" + path, "text/javascript"];
+for (const file of ["three.module.js", "three.core.js"]) {
+  const path = "node_modules/three/build/" + file;
+  files["/" + path] = [path, "text/javascript"];
+}
+const cache = new Map();
+let revision = 0,
+  checking = false,
+  timer;
+let status = { state: "checking" };
+function verify() {
+  if (checking) return;
+  checking = true;
+  const started = revision;
+  const proc = execFile(process.execPath, ["app/test.mjs"], (err, out, log) => {
+    checking = false;
+    if (revision !== started) return verify();
+    status = {
+      state: err ? "failed" : "passed",
+      checked: new Date(),
+      revision,
+    };
+    if (err) console.error(log);
+    else console.log(out, log);
+  });
+  proc.on("error", console.error);
+}
+watch(".", { recursive: true }, (_, path) => {
+  if (
+    !path ||
+    /(^|\/)(\.|node_modules|__pycache__)/.test(path) ||
+    !/\.(py|mjs|js|json|html|css|sha256|txt|svg|png)$|^SPEC\.md$/.test(path)
+  )
+    return;
+  revision++;
+  status = { state: "checking", revision };
+  cache.clear();
+  clearTimeout(timer);
+  timer = setTimeout(verify, 300);
+});
+verify();
+function generate(body) {
+  return new Promise((resolve, reject) => {
+    const child = execFile(
+      python,
+      ["-B", "app/labels.py"],
+      { maxBuffer: 8000000, timeout: 30000 },
+      (error, text) => {
+        if (error) return reject(error);
+        try {
+          resolve(JSON.parse(text));
+        } catch (e) {
+          reject(e);
+        }
+      },
+    );
+    child.stdin.on("error", reject);
+    child.stdin.end(JSON.stringify(body));
+  });
+}
+const server = createServer(async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader(
+    "Content-Security-Policy",
+    "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+  );
+  function json(data, code = 200) {
+    res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify(data));
+  }
+  try {
+    const host = req.headers.host;
+    if (
+      !["localhost", "127.0.0.1"].includes(host?.split(":")[0]) ||
+      (req.headers.origin && req.headers.origin !== "http://" + host)
+    )
+      return json({ error: "Local requests only" }, 403);
+    const path = req.url.split("?")[0];
+    if (Object.hasOwn(files, path)) {
+      const [file, type] = files[path];
+      res.setHeader("Content-Type", type);
+      return res.end(readFileSync(file));
+    }
+    if (path === "/status") return json(status);
+    if (path === "/spec")
+      return json({ html: marked.parse(readFileSync("SPEC.md", "utf8")) });
+    if (
+      path !== "/api" ||
+      req.method !== "POST" ||
+      req.headers["content-type"] !== "application/json"
+    )
+      return json({ error: "Not found" }, 404);
+    let raw = "";
+    req.setEncoding("utf8");
+    for await (const part of req) {
+      raw += part;
+      if (raw.length > 32768) return json({ error: "Input too large" }, 413);
+    }
+    const body = JSON.parse(raw);
+    const allowed = ["catalog", "showroom", "faces", "render", "convert"];
+    if (!allowed.includes(body?.action))
+      return json({ error: "Invalid action" }, 400);
+    if (status.state !== "passed")
+      return json({ error: "Waiting for passing checks" }, 503);
+    const current = revision;
+    const key = body.action;
+    if (!["render", "convert"].includes(key) && !cache.has(key))
+      cache.set(
+        key,
+        generate(body).catch((e) => {
+          cache.delete(key);
+          throw e;
+        }),
+      );
+    const response = await (cache.get(key) || generate(body));
+    if (current !== revision)
+      return json({ error: "Source changed. Rechecking." }, 503);
+    json(response, response.error ? 422 : 200);
+  } catch (error) {
+    if (error instanceof SyntaxError)
+      return json({ error: "Invalid JSON" }, 400);
+    console.error(error);
+    json({ error: "Generation failed. See the app terminal." }, 500);
+  }
+});
+server.listen(port, "127.0.0.1", () =>
+  console.log("CaseQR listening at http://127.0.0.1:" + server.address().port),
+);
