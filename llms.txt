@@ -5,6 +5,8 @@
 
 ## Decode locally
 
+Browser scanner https://caseqr.org/ and generator https://caseqr.org/#generator process data on the device.
+
 After npm ci in the repository, run npm run --silent decode -- photo.jpg --json for PNG, JPEG or WebP. For SVG labels or a camera snapshot run npm run app and open http://127.0.0.1:4173/#scanner. No external service is required after setup. See https://github.com/kinglevel/tour-caseQR/blob/main/docs/operator-guide.md#scan-a-label.
 
 ## Identify a marker

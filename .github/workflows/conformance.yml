@@ -21,3 +21,4 @@ jobs:
       - run: npm test
       - run: npm run test:gate
       - run: npm run test:ui
+      - run: node deploy/build.mjs && node deploy/test.mjs

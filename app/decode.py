@@ -13,7 +13,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "optical")]
 import cv2 as cv
 import numpy as np
-import zxingcpp
 from caseqr import decode_coarse, decode_pair
 from caseqr.orientation import decode_orientation
 from distance import locate, K
@@ -49,14 +48,18 @@ def record(coarse, fine):
     return result
 
 
-def scan(image):
+def scan(image, qr_payloads=None):
     found = {}
-    for symbol in zxingcpp.read_barcodes(image, formats=zxingcpp.BarcodeFormat.QRCode):
+    if qr_payloads is None:
+        import zxingcpp
+        qr_payloads = (s.bytes for s in zxingcpp.read_barcodes(
+            image, formats=zxingcpp.BarcodeFormat.QRCode))
+    for payload in qr_payloads:
         try:
-            face = decode_orientation(symbol.bytes).name
+            face = decode_orientation(payload).name
         except ValueError:
             continue
-        found[face] = dict(status="orientation", face=face, orientation=symbol.bytes.hex())
+        found[face] = dict(status="orientation", face=face, orientation=payload.hex())
     # Look inside dark surroundings as well as at outer contours. A second
     # pass normalizes slowly varying illumination across the image.
     for normalized in (False, True):

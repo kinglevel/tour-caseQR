@@ -1242,3 +1242,70 @@ dialog .preview-pair .stage {
     display: none;
   }
 }
+
+nav .compact {
+  display: none;
+}
+@media screen and (max-width: 700px) {
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1.4fr 1fr 1fr;
+    height: 60px;
+    gap: 0;
+  }
+  nav a {
+    flex-direction: column;
+    justify-content: center;
+    font-size: clamp(11px, 3.15vw, 13px);
+    gap: 4px;
+  }
+  nav a span:first-of-type {
+    display: none;
+  }
+  nav a .lucide,
+  nav .compact {
+    display: block;
+  }
+  #health {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  .scan-screen {
+    height: clamp(200px, 34svh, 330px);
+    padding: 16px;
+  }
+  .scan-layout .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #clear-scan {
+    grid-column: 1 / -1;
+  }
+  .btn,
+  .widths button,
+  .segment button {
+    min-height: 44px;
+  }
+  .model-controls button {
+    width: 38px;
+    min-height: 38px;
+  }
+  input:not([type="range"]):not([type="checkbox"]),
+  select,
+  #uuid {
+    font-size: 16px;
+  }
+  #width-slider {
+    height: 36px;
+    margin: 4px 0;
+  }
+}
+@media screen and (max-height: 480px) and (orientation: landscape) {
+  .scan-screen {
+    height: 52svh;
+  }
+  .preview {
+    position: static;
+  }
+}
