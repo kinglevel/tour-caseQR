@@ -21,3 +21,11 @@ This is a hard requirement. A specification (SPEC.md, SPEC-v2.md or any later on
 - Before treating a specification as approved, the owner must state in the conversation that they have read the document itself. Ask if it is unclear. Record who approved it and the date in CHANGELOG.md.
 - Decisions the owner gives on single points are recorded as decisions. The document stays unreviewed until they have read all of it.
 - The digests in app/spec.sha256 and app/spec-v2.sha256 are part of the review lock. If you must refresh one so the app runs with an unreviewed draft, the draft keeps its "Not reviewed" notice and you tell the owner in the same reply that the digest is yours, not an approval.
+
+## No local or server usernames in this repository
+
+This is a hard requirement. Never write a local username, a server account name, a home directory path or a private SSH alias into any file, commit message, pull request, issue or comment of this repository. That covers the accounts on the owner's computers and on the web host.
+
+- Use placeholders such as `<your-alias>` and the `SITE_HOST` variable in documents and scripts. Keep the real value outside the repository.
+- Before committing, check the change for account names and absolute paths that contain one, including in pasted command output and logs.
+- If one is found in the repository, tell the owner at once. Do not rewrite published history without their approval.
