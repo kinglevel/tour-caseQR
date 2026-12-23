@@ -15,9 +15,17 @@ const rules = [
   ["private key", /-----BEGIN [A-Z ]*PRIVATE KEY-----/g],
   ["network address", /(?<![\d.=@v])(?!127\.|0\.0\.0\.0|255\.)(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g],
 ];
-const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
-  .split("\0")
-  .filter((file) => file && !skip.test(file));
+const git = (...args) =>
+  execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+let listed;
+try {
+  listed = git("ls-files", "-z");
+} catch {
+  // A copy without its history, as the gate test makes. The checkout itself is checked.
+  console.log("Privacy check skipped outside a git checkout.");
+  process.exit(0);
+}
+const files = listed.split("\0").filter((file) => file && !skip.test(file));
 const found = [];
 for (const file of files) {
   let text;
@@ -36,9 +44,11 @@ for (const file of files) {
       }
   });
 }
-// The newest commit must not carry a personal address either.
-for (const address of execFileSync("git", ["log", "-1", "--format=%ae%n%ce"], { encoding: "utf8" }).trim().split("\n"))
-  if (!/noreply/.test(address)) found.push("HEAD commit: author or committer address is not a noreply address");
+// The newest commit must not carry a personal address either. A pull request run checks out
+// a temporary merge commit that the host writes, so the push run is the one that counts.
+if (process.env.GITHUB_EVENT_NAME !== "pull_request")
+  for (const address of git("log", "-1", "--format=%ae%n%ce").trim().split("\n"))
+    if (!/noreply/.test(address)) found.push("HEAD commit: author or committer address is not a noreply address");
 if (found.length) {
   console.error(found.join("\n"));
   console.error("Remove these before committing. See AGENTS.md.");
