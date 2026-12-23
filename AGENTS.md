@@ -22,9 +22,13 @@ This is a hard requirement. A specification (SPEC.md, SPEC-v2.md or any later on
 - Decisions the owner gives on single points are recorded as decisions. The document stays unreviewed until they have read all of it.
 - The digests in app/spec.sha256 and app/spec-v2.sha256 are part of the review lock. If you must refresh one so the app runs with an unreviewed draft, the draft keeps its "Not reviewed" notice and you tell the owner in the same reply that the digest is yours, not an approval.
 
-## No local or server usernames in this repository
+## No usernames in this repository
 
-This is a hard requirement. Never write a local username, a server account name, a home directory path or a private SSH alias into any file, commit message, pull request, issue or comment of this repository. That covers the accounts on the owner's computers and on the web host.
+This is a hard requirement. Never write a username into any file, commit message, pull request, issue or comment of this repository: no local username, no server account name, no home directory path, no private SSH alias, no personal e-mail address and no server address. That covers the accounts on the owner's computers and on the web host, and anyone else's. The only exception is the public repository address that the labels print.
+
+- Never introduce one proactively either: not as an example, not in a log, not to be helpful. If a name is not needed, leave it out. If the owner tells you one in conversation, it stays out of the repository.
+- Commit only with a noreply address as author and committer.
+- `npm test` runs tests/check_privacy.mjs, which refuses home directories, account-at-host names, e-mail addresses, network addresses and private keys in tracked files. Never weaken it to make a change pass.
 
 - Use placeholders such as `<your-alias>` and the `SITE_HOST` variable in documents and scripts. Keep the real value outside the repository.
 - Before committing, check the change for account names and absolute paths that contain one, including in pasted command output and logs.
