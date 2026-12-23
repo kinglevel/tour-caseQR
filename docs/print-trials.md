@@ -18,9 +18,9 @@
 
 ## Compare version 1 and version 2
 
-The [version 2 experiment](../SPEC-v2.md) has not been printed. Its first trial answers one question: does the identity of a 200 mm label read at 10 m where version 1 does not?
+[Version 2](../SPEC-v2.md) has no printed field results yet. Its first trial answers one question: does the identity of a 200 mm label read at 10 m where version 1 does not?
 
-1. In the generator, make one demonstration record and export it twice at 200 mm, once with **V1** and once with **V2 experimental** under **Label format**. Print both on the same printer and stock, actual size. Each fits an A4 sheet. The complete version 2 label is 168/120 times the width, and its smallest printed square is width / 120, about 1.67 mm.
+1. In the generator, make one demonstration record and export it twice at 200 mm, once with **V1** and once with **V2** under **Label format**. Print both on the same printer and stock, actual size. Each fits an A4 sheet. The complete version 2 label is 168/120 times the width, and its smallest printed square is width / 120, about 1.67 mm.
 2. Mount them side by side on the same case, so every photograph holds both under the same light.
 3. Photograph at 3, 5, 7.5 and 10 m with the 1× lens, square-on and from about 40° to the side. Take stills and a slow walking video in 4K.
 4. Scan each uncropped photograph. For version 2 the scanner reports `identity`, `summary` or `complete`. Record per label and distance: no read, identity, name and dimensions, complete, and any wrong accepted data.

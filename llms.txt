@@ -1,7 +1,7 @@
 # CaseQR (CaseQRV1)
 
 > Offline identification for roadcases, flight cases and accessories. Canonical repository: https://github.com/kinglevel/tour-caseQR
-> The binary format is draft v1. The dual-layer optical barcode is experimental. A version 2 draft with three layers is experimental and reads from further away.
+> The binary format is draft v1. The dual-layer optical barcode is experimental. Version 2 is the current format, with three layers, and reads from further away.
 
 ## Decode locally
 
@@ -23,7 +23,7 @@ Rectify the black perimeter to 37 × 37 cells, excluding the exterior margin. Tr
 - Magic: ASCII CASEQR, hex 43 41 53 45 51 52. Byte 6 is 0x01 for coarse, 0x41 for fine or 0x81 for the separate orientation payload.
 - Validate CRC-32/ISO-HDLC and the binary fields. Before merging, require identical bytes 7 through 23 inclusive. Report partial reads as partial. Never infer asset data from a printed hint or an example. A valid marker can be copied.
 
-## Version 2 labels (experimental)
+## Version 2 labels
 
 A label printed CASEQR V2 uses a different grid in the same black border with the same long L. It carries the same record in three frames, so the identity reads from further away.
 

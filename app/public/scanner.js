@@ -35,7 +35,7 @@ export function mountScanner({
       </div>
     </section>
     <section class="panel block scan-details">
-      <div class="between"><h2>Scan results</h2><span class="badge">V1 and V2 drafts</span></div>
+      <div class="between"><h2>Scan results</h2><span class="badge">V1 and V2</span></div>
       <div id="scan-status" role="status"></div>
       <div id="scan-results"></div>
     </section>

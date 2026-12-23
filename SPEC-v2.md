@@ -1,6 +1,6 @@
 # CaseQR v2 binary specification
 
-**Experimental draft. Read and approved by the owner on 2026-12-22. Not yet printed and tested on cases, so do not issue permanent labels with it.** This document defines the decoded bytes of version 2. [SPEC.md](SPEC.md) remains the normative reference for version 1 and for every field encoding that version 2 reuses. MUST, SHOULD and MAY indicate requirements, recommendations and permissions.
+**Released. Read and approved by the owner on 2026-12-22 and released on 2026-12-23.** Version 2 is the current CaseQR format. This document defines the decoded bytes of version 2. [SPEC.md](SPEC.md) remains the normative reference for version 1 and for every field encoding that version 2 reuses. MUST, SHOULD and MAY indicate requirements, recommendations and permissions.
 
 Version 2 carries the same record as version 1. It changes how the record is split into frames, so that the identity can be read from further away than the rest. No field gains or loses meaning. Optical patterns and error correction outside these bytes are out of scope. The [experimental carrier](optical/v2-carrier.md) is described separately.
 

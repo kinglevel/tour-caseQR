@@ -90,7 +90,7 @@ let catalog,
   generation = 0,
   job = 0,
   size = 100,
-  version = 1,
+  version = 2,
   timer,
   toastTimer,
   checked;
@@ -428,7 +428,7 @@ function generator() {
     previewPair(null) +
     '<div class="alert danger" id="error" role="alert"></div><div class="previewfoot"><div class="between"><div><h3>Label format</h3><small>Version 2 reads the identity from further away</small></div>' +
     '<div class="footprints versions">' +
-    '<button type="button" data-version="1">V1</button><button type="button" data-version="2">V2 experimental</button>' +
+    '<button type="button" data-version="2">V2</button><button type="button" data-version="1">V1</button>' +
     "</div></div>" +
     '<div class="between"><div><h3>Marker width</h3><small id="height"></small></div><div class="unit size">' +
     input(
@@ -701,7 +701,7 @@ function generator() {
       );
     $("#lab").innerText =
       version === 2
-        ? "v2 experimental draft · Experimental optical layout"
+        ? "v2 · Three-layer optical layout"
         : "v1 draft · Experimental optical layout";
     $("#height").innerText =
       "Full label " +

@@ -16,6 +16,6 @@ Match each filename stem to the key under `labels` in [vectors.json](../vectors.
 
 ## Version 2 example
 
-[trunk-v2.png](trunk-v2.png) is the MAC AURA trunk on the experimental [three-layer carrier](../optical/v2-carrier.md). It decodes to the same [record](trunk.json). Its three frames are under `v2` in [vectors.json](../vectors.json), and the [version 2 draft](../SPEC-v2.md) defines them.
+[trunk-v2.png](trunk-v2.png) is the MAC AURA trunk on the [three-layer carrier](../optical/v2-carrier.md). It decodes to the same [record](trunk.json). Its three frames are under `v2` in [vectors.json](../vectors.json), and the [version 2 draft](../SPEC-v2.md) defines them.
 
 Follow the [recognition guide](../docs/recognition.md) to decode a PNG. After setup, run `.venv/bin/python -m tools.recognition` from the repository root to verify the images, JSON and [magnified cells](cells.svg). The check compares every layer in all four rotations, for both versions. Maintainers can regenerate the assets with `--write` after reviewing changes to the carrier or fixtures.

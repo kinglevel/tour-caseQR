@@ -2,7 +2,7 @@
 
 [Reference implementation](layered.py) · [Binary frames](../SPEC-v2.md) · [Simulations behind the design](v2-study.md)
 
-**Experimental.** This carrier prints the three [version 2 frames](../SPEC-v2.md) in one square so that the identity reads from furthest away. It keeps the black perimeter, white band and corner finder of the version 1 carrier. It has been simulated and photographed on a screen. It has not been printed and tested on cases.
+This carrier prints the three [version 2 frames](../SPEC-v2.md) in one square so that the identity reads from furthest away. It keeps the black perimeter, white band and corner finder of the version 1 carrier. It has been simulated and photographed on a screen. Printed field results are not in yet.
 
 ## Geometry
 

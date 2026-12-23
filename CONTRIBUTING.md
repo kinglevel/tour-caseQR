@@ -43,7 +43,7 @@ Score the stages separately. Record whether the agent discovers the two layers, 
 
 ## Where changes belong
 
-Keep the public binary contract in `SPEC.md`, the experimental version 2 contract in `SPEC-v2.md` and the interoperability fixtures in `vectors.json`. The codec and its bundled dictionaries live in `caseqr/`. Add binary regression tests in `tests/`. Keep experiments in `optical/` and operator guidance in `docs/operator-guide.md`. The showroom and its browser checks live together in `app/`.
+Keep the public binary contract in `SPEC.md`, the version 2 contract in `SPEC-v2.md` and the interoperability fixtures in `vectors.json`. The codec and its bundled dictionaries live in `caseqr/`. Add binary regression tests in `tests/`. Keep experiments in `optical/` and operator guidance in `docs/operator-guide.md`. The showroom and its browser checks live together in `app/`.
 
 Run maintenance commands from the repository root.
 
