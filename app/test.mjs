@@ -29,6 +29,7 @@ if (digest2 !== readFileSync("app/spec-v2.sha256", "utf8").trim())
     "SPEC-v2.md changed. Review the codec, fixtures and showroom before updating app/spec-v2.sha256. See CONTRIBUTING.md.",
   );
 run(process.execPath, ["app/security.mjs"]);
+run(process.execPath, ["tests/check_privacy.mjs"]);
 run(python, ["-B", "-m", "unittest"]);
 run(process.execPath, ["tests/check_vectors.mjs"]);
 run(python, ["-B", "optical/check.py"]);

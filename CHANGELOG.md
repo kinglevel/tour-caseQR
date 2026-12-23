@@ -12,5 +12,6 @@
 - The scanner also searches for small and unevenly lit squares.
 - V2 decisions by the owner, 2026-12-22: the middle and near frames carry no signature and are bound by chained checksums, and the equipment name is in the middle frame.
 - SPEC-v2.md was read and approved as an experimental draft by the owner (kinglevel) on 2026-12-22, including that the identity frame uses payload type 00 and types 01 and 10 stay undefined. A printed trial is still outstanding.
+- `npm test` now refuses account names, home directories, e-mail and network addresses and private keys in tracked files.
 
 The publication preparation changes no payload bytes or UUIDs. Physical scan ranges remain unverified. No stable release has been declared.
