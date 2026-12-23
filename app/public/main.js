@@ -90,7 +90,7 @@ let catalog,
   generation = 0,
   job = 0,
   size = 100,
-  version = 2,
+  version,
   timer,
   toastTimer,
   checked;
@@ -269,7 +269,7 @@ function newDraft(source) {
   current = null;
 }
 function layerHead(title, ic, type) {
-  return heading(title, ic, '<span class="badge">' + type + "</span>");
+  return heading(title, ic, '<span class="badge" id="layer-badge">' + type + "</span>");
 }
 function generator() {
   closeViewer(app);
@@ -302,7 +302,7 @@ function generator() {
       template,
     ) +
     '<div class="work"><div class="stack"><section class="panel block">' +
-    layerHead("Identity", "tag", "COARSE") +
+    layerHead("Identity", "tag", version === 2 ? "FAR + MIDDLE" : "COARSE") +
     '<div class="fields">' +
     label(
       "Equipment name",
@@ -428,7 +428,9 @@ function generator() {
     previewPair(null) +
     '<div class="alert danger" id="error" role="alert"></div><div class="previewfoot"><div class="between"><div><h3>Label format</h3><small>Version 2 reads the identity from further away</small></div>' +
     '<div class="footprints versions">' +
-    '<button type="button" data-version="2">V2</button><button type="button" data-version="1">V1</button>' +
+    [catalog.active, ...[1, 2].filter((v) => v !== catalog.active)]
+      .map((v) => '<button type="button" data-version="' + v + '">V' + v + "</button>")
+      .join("") +
     "</div></div>" +
     '<div class="between"><div><h3>Marker width</h3><small id="height"></small></div><div class="unit size">' +
     input(
@@ -699,6 +701,7 @@ function generator() {
         "aria-pressed",
         String(Number(button.dataset.version) === version),
       );
+    $("#layer-badge").innerText = version === 2 ? "FAR + MIDDLE" : "COARSE";
     $("#lab").innerText =
       version === 2
         ? "v2 · Three-layer optical layout"
@@ -825,7 +828,7 @@ function galleryPage(isFace) {
   app.innerHTML = isFace
     ? intro(
         "Orientation markers",
-        "Universal v1 markers. FRONT is required on cases. Place each marker on its designated face.",
+        "Universal markers. FRONT is required on cases. Place each marker on its designated face.",
       ) +
       '<p class="hint">These use standard QR byte mode. Rotation does not indicate which way is up.</p><br>'
     : intro(
@@ -963,6 +966,8 @@ async function route() {
       return;
     }
     if (!catalog) catalog = await request("catalog");
+    // Every page starts in the active version that the codec declares.
+    version ??= catalog.active;
     if (rev !== generation) return;
     if (!draft) newDraft(catalog.examples[0]);
     if (page === "scanner") {

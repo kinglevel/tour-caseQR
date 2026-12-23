@@ -72,14 +72,14 @@ class Showroom(unittest.TestCase):
         original = deepcopy(templates()[0])
         def resize(source, width, depth):
             fields = dict(source, axes=[width, depth, source["axes"][2]])
-            return handle(dict(action="render", input=fields, mountAxes=source["axes"]))
+            return handle(dict(action="render", input=fields, mountAxes=source["axes"], version=1))
         medium = resize(original, "800 mm", "600 mm")
         large = resize(medium["input"], "1200 mm", "600 mm")
         wheels = large["model"]["wheels"]
         self.assertEqual([w["mount"] for w in wheels],
                          [[50,40,125], [50,560,125], [1150,40,125], [1150,560,125]])
         self.assertEqual([w["brake"] for w in wheels], [True,False,True,False])
-        self.assertEqual(resize(large["input"],"600 mm","400 mm")["fine"], render(original)["fine"])
+        self.assertEqual(resize(large["input"],"600 mm","400 mm")["fine"], render(original, 100, 1)["fine"])
         with self.assertRaisesRegex(ValueError, "Corner offsets"):
             resize(original, "100 mm", "600 mm")
         original["wheels"][0][3] = "55 mm"
@@ -108,17 +108,17 @@ class Showroom(unittest.TestCase):
 
     def test_examples(self):
         for fields in templates():
-            self.verify(render(fields))
+            self.verify(render(fields, 100, 1))
 
     def test_published_vectors(self):
         for vector in VECTORS.values():
-            tag = render(vector["input"])
+            tag = render(vector["input"], 100, 1)
             self.verify(tag)
             for layer in ("coarse","fine"):
                 self.assertEqual(tag[layer],vector[layer])
 
     def test_render_model(self):
-        tag = render(templates()[0], 125)
+        tag = render(templates()[0], 125, 1)
         model = tag["model"]
         self.assertEqual(model["axes"], [600, 400, 500])
         self.assertEqual(model["bottom"], 125)
@@ -163,11 +163,33 @@ class Showroom(unittest.TestCase):
         self.assertEqual(np.packbits(cells[:56]).tobytes(), b"CASEQR\x02")
         return fields
 
+    def test_active_version(self):
+        """Every page shows the active version: the showroom, the default label and the scanner example."""
+        from caseqr import ACTIVE_VERSION
+        self.assertEqual(ACTIVE_VERSION, 2)
+        self.assertEqual(handle(dict(action="catalog"))["active"], ACTIVE_VERSION)
+        gallery = handle(dict(action="showroom"))
+        self.assertEqual(len(gallery), 12)
+        for tag in gallery:
+            self.assertEqual(tag["version"], ACTIVE_VERSION)
+            self.assertIn(f"CASEQR V{ACTIVE_VERSION}", tag["svg"])
+        self.assertEqual(render(templates()[0])["version"], ACTIVE_VERSION)
+        self.assertEqual(handle(dict(action="render", input=templates()[0]))["version"], ACTIVE_VERSION)
+        example = "trunk.png" if ACTIVE_VERSION == 1 else f"trunk-v{ACTIVE_VERSION}.png"
+        (found,) = scan(load_photo((ROOT / "examples" / example).read_bytes()))
+        self.assertEqual((found.get("version", 1), found["status"]), (ACTIVE_VERSION, "complete"))
+        # No page hard-codes a version of its own.
+        for page in ("main.js", "scanner.js", "index.html"):
+            text = (ROOT / "app" / "public" / page).read_text(encoding="utf-8")
+            self.assertNotRegex(text, r"\bversion\s*=\s*[12]\b")
+        for script in ("app/server.mjs", "deploy/build.mjs"):
+            self.assertNotIn("examples/trunk", (ROOT / script).read_text(encoding="utf-8"))
+
     def test_v2_examples(self):
         for fields in templates():
             tag = render(fields, 100, 2)
             decoded = self.verify_v2(tag)
-            older = render(fields)
+            older = render(fields, 100, 1)
             self.assertEqual(decoded, decode_pair(*(bytes.fromhex(older[k]) for k in ("coarse","fine"))))
             self.assertEqual(tag["model"], older["model"])
 
@@ -198,7 +220,7 @@ class Showroom(unittest.TestCase):
             self.assertEqual("axes" in found["data"], status != "identity")
             self.assertEqual("wheels" in found["data"], status == "complete")
         # A distant label in a large photograph is read from the original pixels, once.
-        older = raster(render(fields)["svg"])[1]
+        older = raster(render(fields, 100, 1)["svg"])[1]
         photo = np.full((2160, 3840), 255, np.uint8)
         photo[1000:1048, 900:948] = cv.GaussianBlur(cv.resize(image, (48, 48), interpolation=cv.INTER_AREA), (0, 0), .6)
         photo[1000:1066, 2700:2766] = cv.GaussianBlur(cv.resize(older, (66, 66), interpolation=cv.INTER_AREA), (0, 0), .6)
@@ -210,7 +232,7 @@ class Showroom(unittest.TestCase):
         self.assertCountEqual([(f.get("version", 1), f["status"]) for f in found], [(1, "coarse"), (2, "identity")])
         self.assertEqual({f["data"]["uuid"] for f in found}, {fields["uuid"]})
         # Both versions in one picture, in any rotation.
-        older = render(templates()[1])
+        older = render(templates()[1], 100, 1)
         sheet = np.full((1100, 2100), 255, np.uint8)
         sheet[70:70+960, 60:60+960] = np.rot90(image, 1)
         sheet[98:98+904, 1120:1120+904] = np.rot90(raster(older["svg"])[1], 3)
@@ -235,7 +257,7 @@ class Showroom(unittest.TestCase):
                 render(dict(templates()[0],name=value), 100, 2)
         for value in ("", "Å", "A"*17):
             with self.assertRaises(ValueError):
-                render(dict(templates()[0],name=value))
+                render(dict(templates()[0],name=value), 100, 1)
 
 
 if __name__=="__main__":

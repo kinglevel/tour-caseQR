@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { dirname } from "node:path";
 import { marked } from "marked";
 import { python, run } from "../app/setup.mjs";
+import { example, specs } from "../app/active.mjs";
 
 const out = ".site-dist/";
 const read = (file) => readFileSync(file, "utf8");
@@ -33,10 +34,7 @@ writeFileSync(
 writeFileSync(
   out + "spec.json",
   JSON.stringify({
-    html:
-      marked.parse(read("SPEC.md")) +
-      "<hr>" +
-      marked.parse(read("SPEC-v2.md")),
+    html: specs.map((file) => marked.parse(read(file))).join("<hr>"),
   }),
 );
 for (const file of ["main.js", "style.css", "scanner.js", "image-check.js"])
@@ -49,7 +47,7 @@ for (const file of ["viewer.js", "model.js"])
 for (const file of ["client.js", "worker.js"]) copy("deploy/web/" + file, file);
 for (const file of ["vectors.json", "SPEC.md", "SPEC-v2.md", "llms.txt", "LICENSE"])
   copy(file, file);
-copy("examples/trunk.png", "example.png");
+copy(example, "example.png");
 copy("node_modules/lucide/dist/umd/lucide.min.js", "icons.js");
 copy(
   "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",

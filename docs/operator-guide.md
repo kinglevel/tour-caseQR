@@ -20,7 +20,7 @@ npm run app
 Open [the local app](http://127.0.0.1:4173). The first run creates a Python virtual environment and downloads the required packages. After setup the app uses local assets, code and dictionaries. No external API or account is needed. Set `PORT` to change the loopback port. Stop with Ctrl+C.
 
 - **Generator** edits one physical identity. Set dimensions, openings, wheel positions and relationships. Choose a [touring footprint](research.md#touring-footprints) in cm or type custom measurements. Width and depth edits preserve the edge offsets of four mirrored mounts. Check other layouts manually. Inspect the binary frames, download an SVG or print at actual size. Marker width includes the white margin. The two asset bands and version line add height.
-- **Showroom** includes twelve example tags with department filters and on-screen inspection. Use a template to create a fresh UUID without example links or compatibility membership. Example exports carry demonstration UUIDs. Use the generator for real objects.
+- **Showroom** includes twelve example tags in the current format, with department filters and on-screen inspection. Use a template to create a fresh UUID without example links or compatibility membership. Example exports carry demonstration UUIDs. Use the generator for real objects.
 - **Orientation** provides the six universal face codes using a standard QR byte-mode carrier. A binary-aware reader is required. The experimental identity carrier uses a custom dual-resolution layout.
 - **Specification** reads the local v1 draft, followed by version 2. The app does not store drafts across reloads. Save the input and frames through the binary inspector before closing the page.
 

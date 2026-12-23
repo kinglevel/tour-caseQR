@@ -9,6 +9,10 @@ from caseqr.header import PayloadType, encode_layer, decode_layer
 from caseqr.openings import encode_openings, decode_openings
 from caseqr.wheels import decode_wheels
 
+# The version that generators and every web page use unless a person chooses another.
+# Readers accept every version. Change it only with the owner's decision. See AGENTS.md.
+ACTIVE_VERSION = 2
+
 DEPARTMENTS = "UNSPECIFIED lighting audio video rigging power staging sfx scenic site backline broadcast automation wardrobe catering".split()
 OBJECTS = "unspecified roadcase rack trunk drawer wheelboard dolly lid pallet cart softbag".split()
 CONSTRUCTIONS = "unspecified trunk rack drawer clamshell lift_off".split()

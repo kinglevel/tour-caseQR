@@ -341,6 +341,10 @@ sys.stdout.buffer.write(cv.imencode(".png", photo)[1].tobytes())`,
       await page.click("#try-scan");
       await page.waitForSelector(".edit-scan");
       assert((await page.textContent("#scan-results")).includes("MAC AURA"));
+      // The example is a label of the active version.
+      assert(
+        (await page.textContent("#scan-results")).includes("All three layers"),
+      );
       assert(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -355,12 +359,13 @@ sys.stdout.buffer.write(cv.imencode(".png", photo)[1].tobytes())`,
       assert.equal(await page.locator(".edit-scan").count(), 0);
       await page.evaluate(() => {
         const canvas = document.createElement("canvas");
-        canvas.width = 904;
-        canvas.height = 904;
         const ctx = canvas.getContext("2d");
         const img = new Image();
         img.src = "/example.png";
         return img.decode().then(() => {
+          // The example follows the active version, so take its own size.
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
           ctx.drawImage(img, 0, 0);
           navigator.mediaDevices.getUserMedia = async () => {
             const stream = canvas.captureStream(10);
