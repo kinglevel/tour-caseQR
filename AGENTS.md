@@ -33,3 +33,13 @@ This is a hard requirement. Never write a username into any file, commit message
 - Use placeholders such as `<your-alias>` and the `SITE_HOST` variable in documents and scripts. Keep the real value outside the repository.
 - Before committing, check the change for account names and absolute paths that contain one, including in pasted command output and logs.
 - If one is found in the repository, tell the owner at once. Do not rewrite published history without their approval.
+
+## The active version rules every web page
+
+This is a hard requirement. `ACTIVE_VERSION` in caseqr/__init__.py names the active CaseQR version. Every web page, local and on the public site, shows and generates that version unless a person picks another one on the page.
+
+- That covers the generator's starting format, the showroom labels, the scanner's example image, the order of the specification page, page text and any page added later.
+- No page, script or build step may hard-code a version of its own. Read the active version from the codec: `catalog.active` in the browser, app/active.mjs in Node, `ACTIVE_VERSION` in Python.
+- When the active version changes, every page must follow in the same change, and the public site is released again. Check each page in a browser before saying it is done.
+- Readers always accept every version. Changing the active version is the owner's decision.
+- `npm test` checks this in app/check_labels.py. Never weaken that test to make a change pass.

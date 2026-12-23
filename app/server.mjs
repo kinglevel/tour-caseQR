@@ -3,11 +3,12 @@ import { readFileSync, watch } from "node:fs";
 import { execFile } from "node:child_process";
 import { marked } from "marked";
 import { python } from "./setup.mjs";
+import { example, specs } from "./active.mjs";
 
 const port = Number(process.env.PORT || 4173);
 const files = {
   "/": ["app/public/index.html", "text/html"],
-  "/example.png": ["examples/trunk.png", "image/png"],
+  "/example.png": [example, "image/png"],
   "/image-check.js": ["app/public/image-check.js", "text/javascript"],
   "/scanner.js": ["app/public/scanner.js", "text/javascript"],
   "/style.css": ["app/public/style.css", "text/css"],
@@ -159,10 +160,9 @@ const server = createServer(async (req, res) => {
     if (path === "/status") return json(status);
     if (path === "/spec")
       return json({
-        html:
-          marked.parse(readFileSync("SPEC.md", "utf8")) +
-          "<hr>" +
-          marked.parse(readFileSync("SPEC-v2.md", "utf8")),
+        html: specs
+          .map((file) => marked.parse(readFileSync(file, "utf8")))
+          .join("<hr>"),
       });
     if (
       path !== "/api" ||

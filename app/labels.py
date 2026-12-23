@@ -10,7 +10,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "optical")]
 import cv2 as cv
 import numpy as np
 import qrcode
-from caseqr import (Body, CONSTRUCTIONS, DEPARTMENTS, OBJECTS, RELATIONS,
+from caseqr import (Body, CONSTRUCTIONS, DEPARTMENTS, OBJECTS, RELATIONS, ACTIVE_VERSION,
                     decode_pair, encode_pair)
 from caseqr.dimensions import external_mm, display_mm, MM, _parse
 from distance import K, locate, marked
@@ -97,7 +97,7 @@ def model_data(decoded, mm):
                 openings=decoded["openings"], labelWidth=mm)
 
 
-def render(fields, mm=100, version=1):
+def render(fields, mm=100, version=ACTIVE_VERSION):
     if not isinstance(mm,int) or not 1 <= mm <= 5000:
         raise ValueError("Enter a marker width in whole millimetres from 1 to 5000.")
     if version not in (1, 2):
@@ -183,14 +183,14 @@ def handle(request):
         unit = "mm" if request["system"]=="metric" else "in"
         return [display_mm(external_mm(v)/MM[unit]) if v else "" for v in request["axes"]]
     if action=="catalog":
-        return dict(**CATALOG, examples=templates())
+        return dict(**CATALOG, examples=templates(), active=ACTIVE_VERSION)
     if action=="showroom":
         return [render(f) for f in templates()]
     if action=="faces":
         return [orientation(f.name) for f in Face]
     if action=="render":
         fields = resize_mounts(request["input"], request.get("mountAxes"))
-        return render(fields, request.get("mm",100), request.get("version",1))
+        return render(fields, request.get("mm",100), request.get("version",ACTIVE_VERSION))
     raise ValueError("Unknown request")
 
 
