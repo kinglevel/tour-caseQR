@@ -1,4 +1,4 @@
-"""Experimental three-layer carrier for CaseQR v2 frames. See v2-carrier.md for the mapping.
+"""Three-layer carrier for CaseQR v2 frames. See v2-carrier.md for the mapping.
 
 The far layer uses whole cells and holds the identity frame. The middle layer uses one 2 x 2
 block in every cell and the near layer four single atoms. Each layer has its own Reed-Solomon

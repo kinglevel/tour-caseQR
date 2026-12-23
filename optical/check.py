@@ -51,7 +51,7 @@ for trial in range(3):
     assert score(*scene("rotation", 2026, trial))[2:] == (1, 1, 1, 0)
 print("Warehouse benchmark controls, scoring and rotations passed.")
 
-# The experimental three-layer carrier with actual v2 frames.
+# The three-layer carrier with actual v2 frames.
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import layered

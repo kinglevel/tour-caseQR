@@ -71,6 +71,10 @@ try {
   await page.click('nav a:nth-child(2)[href="#generator"]');
   await ready();
   if (port) await page.context().setOffline(true);
+  // Version 2 is the default format. The version 1 workflow follows first.
+  assert((await page.textContent("#bytes")).includes("Identity 28 B"));
+  await page.click('[data-version="1"]');
+  await ready();
   const uuid = await page.inputValue("#uuid");
   await page.fill("#name", "Test 125A");
   await page.selectOption("#department", "power");
@@ -150,7 +154,7 @@ sys.stdout.buffer.write(cv.imencode(".png", photo)[1].tobytes())`,
   await page.click('[data-version="2"]');
   await ready();
   assert((await page.textContent("#bytes")).includes("Identity 28 B"));
-  assert((await page.textContent("#lab")).includes("v2 experimental"));
+  assert((await page.textContent("#lab")).includes("v2 · Three-layer"));
   await page.click("#inspect");
   assert((await page.textContent("dialog")).includes("132 bytes"));
   await page.click("#close");

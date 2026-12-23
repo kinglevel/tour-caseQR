@@ -22,7 +22,7 @@ Open [the local app](http://127.0.0.1:4173). The first run creates a Python virt
 - **Generator** edits one physical identity. Set dimensions, openings, wheel positions and relationships. Choose a [touring footprint](research.md#touring-footprints) in cm or type custom measurements. Width and depth edits preserve the edge offsets of four mirrored mounts. Check other layouts manually. Inspect the binary frames, download an SVG or print at actual size. Marker width includes the white margin. The two asset bands and version line add height.
 - **Showroom** includes twelve example tags with department filters and on-screen inspection. Use a template to create a fresh UUID without example links or compatibility membership. Example exports carry demonstration UUIDs. Use the generator for real objects.
 - **Orientation** provides the six universal face codes using a standard QR byte-mode carrier. A binary-aware reader is required. The experimental identity carrier uses a custom dual-resolution layout.
-- **Specification** reads the local v1 draft, followed by the experimental v2 draft. The app does not store drafts across reloads. Save the input and frames through the binary inspector before closing the page.
+- **Specification** reads the local v1 draft, followed by version 2. The app does not store drafts across reloads. Save the input and frames through the binary inspector before closing the page.
 
 **Repository rule:** the showroom must agree with the specification. Generation is blocked until local conformance checks pass. See [testing and specification review](../CONTRIBUTING.md) and run `npm run test:all` with Chrome before merging changes.
 
@@ -50,11 +50,11 @@ Treat decoded records as untrusted claims. See [security guidance](../SECURITY.m
 
 ### Version 2 labels
 
-Under **Label format** in the generator, choose **V2 experimental** to print the same record on the [three-layer carrier](../optical/v2-carrier.md). The label prints `CASEQR V2`. Every record that fits a version 1 label fits a version 2 label, and the UUID stays the same when you reprint in the other format.
+The generator starts in **V2**, the current format, under **Label format**. It prints the record on the [three-layer carrier](../optical/v2-carrier.md). The label prints `CASEQR V2`. Every record that fits a version 1 label fits a version 2 label, and the UUID stays the same when you reprint in the other format.
 
 - A version 2 label is meant to give the identity from further away: UUID, home department and object type. The equipment name and external dimensions need a closer read, and wheels, openings and links a closer one still.
 - The scanner, the command line and the hosted site read both versions. Older readers that know only version 1 cannot read a version 2 label.
-- Version 2 is an experimental draft and has not been printed and tested on cases. Use it for trials. Do not issue permanent labels with it.
+- Choose **V1** under **Label format** for the earlier format. Printed field results for version 2 are not in yet, so check a trial print with your own camera before a large print run.
 
 ### Interactive 3D preview
 
